@@ -5,8 +5,8 @@
     <%- include('partials/brand') %>
 
     <div class="auth-form">
-      <h1>Sign in</h1>
-      <p class="lede">Patient records for participating hospitals.</p>
+      <h1>Welcome to <em>MediLink</em></h1>
+      <p class="lede">Sign in to reach patient records at participating hospitals.</p>
 
       <% if (notice) { %><p class="message message-info" role="status"><%= notice %></p><% } %>
       <% if (error) { %>
@@ -56,13 +56,35 @@
   </main>
 
   <aside class="auth-aside" aria-labelledby="aside-title">
-    <div>
-      <h2 id="aside-title">A patient’s history, wherever they’re treated.</h2>
-      <dl class="principles">
-        <div><dt>Consent</dt><dd>Patients decide which hospitals can see records made elsewhere.</dd></div>
-        <div><dt>Accountability</dt><dd>Every time a record is opened, it is written down.</dd></div>
-        <div><dt>Continuity</dt><dd>Mistakes are struck through with a reason. Nothing is erased.</dd></div>
-      </dl>
+    <div class="showcase">
+      <h2 id="aside-title">One patient history, <em>wherever care happens.</em></h2>
+
+      <%# Illustration: three hospitals connected to one shared record %>
+      <div class="linkmap" aria-hidden="true">
+        <span class="disc"></span>
+        <span class="dots dots-a"></span>
+        <svg class="wires" viewBox="0 0 480 300" preserveAspectRatio="none">
+          <path d="M96 58 C 170 40, 150 120, 200 128"/>
+          <path d="M404 92 C 350 70, 340 150, 290 140"/>
+          <path d="M108 248 C 170 280, 170 200, 205 200"/>
+        </svg>
+        <span class="node node-a"><i></i>Hospital A</span>
+        <span class="node node-b"><i></i>Hospital B</span>
+        <span class="node node-c"><i></i>Hospital C</span>
+        <div class="record">
+          <div class="record-head"><span class="avatar"></span><span class="bar bar-name"></span></div>
+          <p>Diagnoses<span class="bar"></span></p>
+          <p>Prescriptions<span class="bar bar-short"></span></p>
+          <p>Lab results<span class="bar bar-mid"></span></p>
+        </div>
+        <span class="badge">Consent on file</span>
+      </div>
+
+      <ol class="steps">
+        <li><strong>Register once</strong>One MediLink ID for every participating hospital.</li>
+        <li><strong>Give consent</strong>You choose who sees records from elsewhere.</li>
+        <li><strong>Stay informed</strong>Each view of your record is logged.</li>
+      </ol>
     </div>
   </aside>
 

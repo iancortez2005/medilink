@@ -1,16 +1,29 @@
-/* MediLink theme: calm clinical surfaces, one accent colour, system type, quick physical feedback */
+/* MediLink theme: airy white and azure with deep navy type, soft rounded cards, dashed "link" lines */
+@font-face {
+  font-family: "Manrope"; font-weight: 200 800; font-display: swap;
+  src: url("/fonts/manrope.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+@font-face {
+  font-family: "Manrope"; font-weight: 200 800; font-display: swap;
+  src: url("/fonts/manrope-ext.woff2") format("woff2");
+  unicode-range: U+0100-024F, U+20A0-20CF;
+}
+
 :root {
-  --ink: #15222a;
-  --ink-soft: #4f606a;
-  --line: #d6dee2;
+  --ink: #0a2a47;
+  --ink-soft: #4a6076;
+  --line: #d5e6f4;
   --surface: #ffffff;
-  --wash: #eef3f4;
-  --accent: #0b6e69;
-  --accent-strong: #08534f;
-  --accent-ring: rgba(11, 110, 105, 0.22);
+  --wash: #edf6fd;
+  --accent: #0670c4;
+  --accent-strong: #055796;
+  --azure: #19a4ee; /* decoration only: too light to carry text */
+  --accent-ring: rgba(25, 164, 238, 0.28);
   --danger: #9f231a;
   --danger-wash: #fcefed;
-  --radius: 10px;
+  --radius: 12px;
+  --lift: 0 18px 40px -20px rgba(10, 80, 140, 0.35);
   /* Settles without bouncing, like a critically damped spring */
   --settle: cubic-bezier(0.2, 0.9, 0.25, 1);
 }
@@ -22,18 +35,18 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--surface);
-  font: 100%/1.5 system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  font: 100%/1.55 "Manrope", system-ui, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 h1, h2 {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI Variable Display", "Segoe UI", sans-serif;
-  font-weight: 650;
+  font-weight: 750;
   text-wrap: balance;
 }
-h1 { font-size: 2.125rem; line-height: 1.15; letter-spacing: -0.022em; }
-h2 { font-size: clamp(1.75rem, 2.6vw, 2.5rem); line-height: 1.12; letter-spacing: -0.025em; }
+em { font-style: normal; color: var(--accent); }
+h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -0.022em; }
+h2 { font-size: clamp(1.625rem, 2.4vw, 2.25rem); line-height: 1.12; letter-spacing: -0.025em; }
 a { color: var(--accent); }
 
 .brand {
@@ -52,27 +65,55 @@ a { color: var(--accent); }
 .fine-print { margin: 0; color: var(--ink-soft); font-size: 0.8125rem; letter-spacing: 0.005em; }
 
 .auth-aside {
-  display: flex; align-items: center;
-  padding: 3rem clamp(2rem, 6vw, 6rem);
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  padding: 2.5rem clamp(1.5rem, 4vw, 4rem);
+  margin: 0.75rem; border-radius: 28px;
   background: var(--wash);
-  border-left: 1px solid var(--line);
 }
-.auth-aside > div { max-width: 30rem; }
+.showcase { width: 100%; max-width: 36rem; text-align: center; }
 
-/* Ruled rows, like the sections of a patient chart */
-.principles { margin: 2.5rem 0 0; }
-.principles > div {
-  display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem;
-  padding: 1.125rem 0; border-top: 1px solid #c5d3d6;
+.linkmap { position: relative; width: 100%; max-width: 30rem; height: 300px; margin: 1.5rem auto; font-size: 0.8125rem; }
+.linkmap > * { position: absolute; }
+.disc { left: 50%; top: 50%; width: 262px; height: 262px; margin: -131px 0 0 -131px; border-radius: 50%; background: linear-gradient(160deg, #6cc8f7, var(--azure) 70%); }
+.wires { inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 6; }
+.dots { width: 68px; height: 52px; background: radial-gradient(var(--azure) 1.6px, transparent 2px) 0 0 / 13px 13px; opacity: 0.6; }
+.dots-a { right: 6%; bottom: 10px; }
+
+.node, .badge, .record { background: var(--surface); box-shadow: var(--lift); border: 1px solid var(--line); }
+.node, .badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.875rem; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+.node i { width: 9px; height: 9px; border-radius: 3px; background: var(--azure); }
+.node-a { left: 0; top: 40px; }
+.node-b { right: 0; top: 72px; }
+.node-c { left: 3%; bottom: 34px; }
+.badge { right: 7%; bottom: 62px; color: #fff; background: var(--ink); border-color: var(--ink); }
+.badge::before { content: ""; width: 5px; height: 9px; margin-top: -3px; border: solid #7fd3ff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+.record { left: 50%; top: 50%; width: 190px; margin: -92px 0 0 -95px; padding: 1rem; border-radius: 18px; text-align: left; }
+.record p { margin: 0.625rem 0 0; font-weight: 700; font-size: 0.75rem; }
+.record-head { display: flex; align-items: center; gap: 0.625rem; padding-bottom: 0.25rem; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle at 50% 38%, var(--accent) 5.5px, transparent 6px), radial-gradient(ellipse 11px 8px at 50% 92%, var(--accent) 97%, transparent), var(--wash); }
+.bar { display: block; height: 6px; margin-top: 4px; border-radius: 3px; background: var(--line); }
+.bar-name { width: 84px; height: 8px; margin: 0; background: var(--ink); opacity: 0.8; }
+.bar-short { width: 55%; }
+.bar-mid { width: 78%; }
+
+/* Numbered steps joined by the same dashed line as the map */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 0; padding: 0; list-style: none; counter-reset: step; font-size: 0.8125rem; color: var(--ink-soft); }
+.steps li { position: relative; counter-increment: step; }
+.steps li::before {
+  content: counter(step); position: relative; z-index: 1;
+  display: grid; place-items: center; width: 30px; height: 30px; margin: 0 auto 0.625rem;
+  border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800;
 }
-.principles dt { font-weight: 600; color: var(--accent-strong); }
-.principles dd { margin: 0; color: var(--ink-soft); }
+.steps li + li::after { content: ""; position: absolute; top: 15px; right: calc(50% + 22px); width: calc(100% - 28px); border-top: 1.5px dashed var(--azure); }
+.steps strong { display: block; color: var(--ink); font-size: 0.9375rem; }
 
 /* ---------- Staff / Patient switch ---------- */
 .segmented {
   position: relative; display: grid; grid-template-columns: 1fr 1fr;
   margin: 0 0 1.5rem; padding: 3px; border: 0;
-  background: var(--wash); border-radius: 12px;
+  background: var(--wash); border-radius: 14px;
 }
 .segmented input { position: absolute; opacity: 0; pointer-events: none; }
 .segmented label {
@@ -86,7 +127,7 @@ a { color: var(--accent); }
 .segmented-thumb {
   position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
   background: var(--surface); border-radius: 9px;
-  box-shadow: 0 1px 2px rgba(21, 34, 42, 0.14), 0 0 0 0.5px rgba(21, 34, 42, 0.08);
+  box-shadow: 0 1px 2px rgba(10, 42, 71, 0.16), 0 0 0 0.5px rgba(10, 42, 71, 0.08);
   transition: transform 340ms var(--settle);
 }
 #type-patient:checked ~ .segmented-thumb { transform: translateX(100%); }
@@ -96,10 +137,10 @@ a { color: var(--accent); }
 .field {
   width: 100%; height: 3rem; padding: 0 0.875rem;
   font: inherit; color: inherit; background: var(--surface);
-  border: 1px solid #b9c6cc; border-radius: var(--radius);
+  border: 1px solid #b9d2e6; border-radius: var(--radius);
   transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
 }
-.field::placeholder { color: #7d8c94; }
+.field::placeholder { color: #6b8298; }
 .field:focus { outline: 2px solid transparent; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-ring); }
 
 .field-group { position: relative; }
@@ -114,12 +155,14 @@ a { color: var(--accent); }
 .button {
   width: 100%; height: 3rem; margin-top: 1.5rem;
   font: inherit; font-weight: 600; color: #fff;
-  background: var(--accent); border: 0; border-radius: var(--radius); cursor: pointer;
-  transition: transform 260ms var(--settle), background-color 120ms ease-out;
+  background: linear-gradient(180deg, #0a7fd9, var(--accent)); border: 0; border-radius: var(--radius); cursor: pointer;
+  box-shadow: 0 10px 22px -12px rgba(6, 112, 196, 0.8);
+  transition: transform 260ms var(--settle), filter 120ms ease-out;
 }
-.button:hover { background: #0a625e; }
+.button::after { content: " ›"; font-size: 1.25em; line-height: 1; }
+.button:hover { filter: brightness(0.94); }
 /* Feedback the instant the button is pressed, not when it's released */
-.button:active { transform: scale(0.975); background: var(--accent-strong); transition-duration: 60ms; }
+.button:active { transform: scale(0.975); filter: brightness(0.85); transition-duration: 60ms; }
 .button:disabled { cursor: progress; opacity: 0.75; }
 
 .reveal:focus-visible, .button:focus-visible, .link-button:focus-visible, summary:focus-visible, a:focus-visible {
@@ -137,7 +180,7 @@ a { color: var(--accent); }
 .message strong, .message span { display: block; }
 .message strong { font-weight: 600; }
 .message-error { color: var(--danger); background: var(--danger-wash); border: 1px solid #efc4be; }
-.message-info { color: var(--accent-strong); background: var(--wash); border: 1px solid #c5d3d6; }
+.message-info { color: var(--accent-strong); background: var(--wash); border: 1px solid var(--line); }
 @keyframes appear { from { opacity: 0; transform: translateY(-4px); } }
 
 .link-button { font: inherit; font-weight: 550; color: var(--accent); background: none; border: 0; padding: 0.25rem; cursor: pointer; }
@@ -153,8 +196,9 @@ a { color: var(--accent); }
   .auth { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
   .auth-main { min-height: 100vh; min-height: 100dvh; }
   .auth-single .auth-main { min-height: auto; }
-  .auth-aside { border-left: 0; border-top: 1px solid var(--line); padding: 3rem 1.25rem; }
-  .principles > div { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+  .auth-aside { margin: 0.5rem; padding: 2.5rem 1rem; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .steps li + li::after { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .segmented-thumb, .button, .field { transition: none; }
@@ -162,6 +206,6 @@ a { color: var(--accent); }
   .message { animation: none; }
 }
 @media (prefers-contrast: more) {
-  :root { --ink-soft: #24343d; --line: #64757e; }
+  :root { --ink-soft: #15324d; --line: #5a7590; }
   .field { border-color: var(--ink); }
 }
