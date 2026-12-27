@@ -1,0 +1,93 @@
+<%- include('partials/head', { title: 'Sign in' }) %>
+<% const patient = type === 'patient'; %>
+<body class="auth">
+  <main class="auth-main">
+    <%- include('partials/brand') %>
+
+    <div class="auth-form">
+      <h1>Welcome to <em>MediLink</em></h1>
+      <p class="lede">Sign in to reach patient records at participating hospitals.</p>
+
+      <% if (notice) { %><p class="message message-info" role="status"><%= notice %></p><% } %>
+      <% if (error) { %>
+        <div class="message message-error" role="alert" id="form-error">
+          <strong><%= error %></strong>
+          <span>For your security, 5 failed tries lock an account for 15 minutes.</span>
+        </div>
+      <% } %>
+
+      <form method="post" action="/login" id="login-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <fieldset class="segmented">
+          <legend class="visually-hidden">I am signing in as</legend>
+          <input type="radio" name="type" id="type-staff" value="staff" <%= patient ? '' : 'checked' %>>
+          <label for="type-staff">Hospital staff</label>
+          <input type="radio" name="type" id="type-patient" value="patient" <%= patient ? 'checked' : '' %>>
+          <label for="type-patient">Patient</label>
+          <span class="segmented-thumb" aria-hidden="true"></span>
+        </fieldset>
+
+        <label class="field-label" for="identifier"><%= patient ? 'MediLink ID' : 'Work email' %></label>
+        <input class="field" type="text" id="identifier" name="identifier" required maxlength="150"
+               value="<%= identifier %>" autocomplete="username" autocapitalize="none" spellcheck="false"
+               placeholder="<%= patient ? 'ML-2026-000001' : 'name@hospital.ph' %>"
+               <%- error ? 'aria-describedby="form-error"' : 'autofocus' %>>
+
+        <label class="field-label" for="password">Password</label>
+        <div class="field-group">
+          <input class="field" type="password" id="password" name="password" required maxlength="200"
+                 autocomplete="current-password">
+          <button type="button" class="reveal" data-reveal="password" aria-pressed="false" hidden>Show</button>
+        </div>
+        <p class="hint" id="caps-hint" hidden>Caps Lock is on.</p>
+
+        <button class="button" type="submit" data-busy="Signing in…">Sign in</button>
+      </form>
+
+      <details class="help">
+        <summary>Forgot your password?</summary>
+        <p data-for="staff" <%= patient ? 'hidden' : '' %>>Ask your hospital administrator for a temporary password.</p>
+        <p data-for="patient" <%= patient ? '' : 'hidden' %>>Visit the records desk of a hospital where you’re registered. Bring a valid ID.</p>
+      </details>
+    </div>
+
+    <p class="fine-print">For authorized users only. Sign-ins and record views are logged.</p>
+  </main>
+
+  <aside class="auth-aside" aria-labelledby="aside-title">
+    <div class="showcase">
+      <h2 id="aside-title">One patient history, <em>wherever care happens.</em></h2>
+
+      <%# Illustration: three hospitals connected to one shared record %>
+      <div class="linkmap" aria-hidden="true">
+        <span class="disc"></span>
+        <span class="dots dots-a"></span>
+        <svg class="wires" viewBox="0 0 480 300" preserveAspectRatio="none">
+          <path d="M96 58 C 170 40, 150 120, 200 128"/>
+          <path d="M404 92 C 350 70, 340 150, 290 140"/>
+          <path d="M108 248 C 170 280, 170 200, 205 200"/>
+        </svg>
+        <span class="node node-a"><i></i>Hospital A</span>
+        <span class="node node-b"><i></i>Hospital B</span>
+        <span class="node node-c"><i></i>Hospital C</span>
+        <div class="record">
+          <div class="record-head"><span class="avatar"></span><span class="bar bar-name"></span></div>
+          <p>Diagnoses<span class="bar"></span></p>
+          <p>Prescriptions<span class="bar bar-short"></span></p>
+          <p>Lab results<span class="bar bar-mid"></span></p>
+        </div>
+        <span class="badge">Consent on file</span>
+      </div>
+
+      <ol class="steps">
+        <li><strong>Register once</strong>One MediLink ID for every participating hospital.</li>
+        <li><strong>Give consent</strong>You choose who sees records from elsewhere.</li>
+        <li><strong>Stay informed</strong>Each view of your record is logged.</li>
+      </ol>
+    </div>
+  </aside>
+
+  <script src="/js/auth.js" defer></script>
+</body>
+</html>
