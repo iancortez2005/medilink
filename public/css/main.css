@@ -209,3 +209,9 @@ a { color: var(--accent); }
   :root { --ink-soft: #15324d; --line: #5a7590; }
   .field { border-color: var(--ink); }
 }
+/* On narrow phones the hospital tags move above and below the record so it doesn't cover them */
+@media (max-width: 30rem) {
+  .node-a, .node-b { top: 8px; }
+  .node-c { bottom: 4px; }
+  .badge { right: 2%; bottom: 40px; }
+}
