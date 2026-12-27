@@ -191,7 +191,7 @@ a { color: var(--accent); }
 .topbar { display: flex; justify-content: space-between; align-items: center; padding: 0.875rem clamp(1.25rem, 5vw, 3.5rem); border-bottom: 1px solid var(--line); }
 .page { max-width: 44rem; padding: 2.5rem clamp(1.25rem, 5vw, 3.5rem); }
 
-/* ---------- Smaller screens and accessibility settings ---------- */
+/* ---------- Narrow browser windows and accessibility settings (desktop site, no mobile app) ---------- */
 @media (max-width: 56rem) {
   .auth { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
   .auth-main { min-height: 100vh; min-height: 100dvh; }
@@ -209,9 +209,10 @@ a { color: var(--accent); }
   :root { --ink-soft: #15324d; --line: #5a7590; }
   .field { border-color: var(--ink); }
 }
-/* On narrow phones the hospital tags move above and below the record so it doesn't cover them */
-@media (max-width: 30rem) {
-  .node-a, .node-b { top: 8px; }
-  .node-c { bottom: 4px; }
-  .badge { right: 2%; bottom: 40px; }
+/* Short laptop screens: tighten spacing so the whole sign-in page fits without scrolling */
+@media (min-width: 56.01rem) and (max-height: 44rem) {
+  .auth-form { padding: 1.25rem 0; }
+  .auth-main { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+  .auth-aside { padding-top: 1rem; padding-bottom: 1rem; }
+  .linkmap { margin: 0.5rem auto; }
 }
