@@ -1,1 +1,126 @@
-# medilink
+# MediLink
+
+**Centralized Patient Medical Record and Healthcare Information Sharing System**
+Software Engineering 1 (CSS151P), Group 1, Section AM6
+
+MediLink lets participating hospitals securely store, manage and share patient medical records from one central system. Patients decide which hospitals may see their records, and every access is logged.
+
+> **Status:** Step 1 of 8, database and demo data. The website itself starts in step 2 (login page).
+
+## Tech stack
+
+| Part | Technology |
+| --- | --- |
+| Frontend | HTML, CSS, JavaScript (server-rendered with EJS from step 2) |
+| Backend | Node.js + Express |
+| Database | MySQL 8 |
+| Tools | Visual Studio Code, Git and GitHub, Windows 10/11 |
+
+## Setting up on Windows (about 15 minutes)
+
+### 1. Install the tools
+
+1. **Node.js LTS**: download the "LTS" installer from <https://nodejs.org> and keep the default options.
+2. **MySQL 8 Community Server**: download "MySQL Installer for Windows" from <https://dev.mysql.com/downloads/installer/>.
+   - Choose **Server only** (or **Full** if you also want MySQL Workbench to browse the tables).
+   - When asked, set a **root password** and write it down. Keep the default port **3306**.
+   - Don't use XAMPP for this project: it ships MariaDB, which isn't the same as MySQL 8.
+3. **Git**: <https://git-scm.com/download/win>.
+
+Check that everything works by opening a new **Command Prompt** or **PowerShell** window:
+
+```
+node -v
+npm -v
+git --version
+```
+
+### 2. Get the code
+
+```
+git clone https://github.com/iancortez2005/medilink.git
+cd medilink
+npm install
+```
+
+### 3. Create your `.env` file
+
+Copy the example file (PowerShell: `Copy-Item .env.example .env`, Command Prompt: `copy .env.example .env`). Then open `.env` in VS Code and fill in:
+
+- `DB_ROOT_PASSWORD`: the MySQL root password you set during install.
+- `DB_PASSWORD`: make up a password for the app's own MySQL account. The setup script creates that account for you.
+- `SESSION_SECRET`: any long random text.
+- `DATA_ENCRYPTION_KEY`: generate one with:
+
+  ```
+  node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+  ```
+
+`.env` holds passwords and the encryption key, so it is listed in `.gitignore` and must **never** be committed to GitHub. Each teammate has their own.
+
+> **Keep your `DATA_ENCRYPTION_KEY`.** If it changes, PhilHealth numbers that were already saved can't be decrypted anymore. Running `npm run db:reset` again fixes the demo data.
+
+### 4. Build the database
+
+```
+npm run db:reset
+```
+
+Type `RESET` when asked. The script:
+
+1. Deletes and recreates the `medilink` database from `database/schema.sql`.
+2. Creates the app's MySQL account (`medilink_app`) with only the rights it needs. For example, it can't edit or delete activity logs.
+3. Loads the demo data from `database/seed-data.js` and prints every demo login.
+
+Run it again any time you want a clean copy of the demo data.
+
+## Demo data
+
+Everything is fictional. All demo accounts use the password `MediLink2026!`, except two accounts that use `TempPass123` and must change it on first login.
+
+| Hospital | Code | Admin | Doctors | Records staff |
+| --- | --- | --- | --- | --- |
+| St. Aurelia Medical Center | SAMC | admin.samc@medilink.test | dr.santos, dr.lim | staff.samc |
+| Bayview General Hospital | BGH | admin.bgh@medilink.test | dr.garcia, dr.mendoza | staff.bgh |
+| Northridge Community Hospital | NCH | admin.nch@medilink.test | dr.ramos, dr.tan | staff.nch (temporary password) |
+
+All staff emails end in `@medilink.test`. The System Admin is `sysadmin@medilink.test`.
+
+Patients log in with their MediLink ID (`ML-2026-000001` to `ML-2026-000008`). A few are set up to demo specific rules:
+
+- **Juan Dela Cruz (ML-2026-000001)** has visits at SAMC and BGH, and both hospitals have consent. Either hospital sees his full history. One of his diagnoses was voided, so it shows crossed out with a reason.
+- **Maria Santos (ML-2026-000002)** revoked BGH's access. BGH sees only the visit it recorded itself, not her SAMC records.
+- **Ana Gonzales (ML-2026-000004)** was registered at NCH without giving consent.
+- **Rosa Pascual (ML-2026-000008)** still has her temporary password.
+
+## How access works (short version)
+
+- There is **one shared database**. Every visit belongs to the hospital that recorded it, and only that hospital can edit it.
+- A hospital can always see the records it created itself. It can see records **from other hospitals** only while the patient's consent for that hospital is active.
+- Medical records are **never deleted**. Edits keep the old version in `record_revisions`, and wrong entries are voided with a reason.
+- Every login, record view and change is written to `activity_logs`, and the app's database account can only add to that table.
+
+## Project structure
+
+```
+database/
+  schema.sql        All tables, with comments on the important rules
+  seed-data.js      Fictional demo hospitals, users, patients and visits
+scripts/
+  db-reset.js       Rebuilds the database and loads the demo data (npm run db:reset)
+src/
+  config/db.js      MySQL connection pool
+  utils/crypto.js   Encryption for PhilHealth numbers
+  utils/patientIds.js  MediLink ID format and PhilHealth number cleanup
+```
+
+## Build plan
+
+1. ✅ Database and demo data
+2. Login and authentication
+3. Hospitals and user accounts
+4. Patient registration and consent
+5. Medical records
+6. Record sharing and patient portal
+7. Activity logs and dashboard
+8. Backups and documentation

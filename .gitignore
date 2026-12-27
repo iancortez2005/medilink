@@ -1,0 +1,7 @@
+node_modules/
+.env
+# Uploaded patient files, backups and local HTTPS certificates must never be committed
+storage/
+backups/
+certs/
+*.log
