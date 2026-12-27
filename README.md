@@ -5,13 +5,13 @@ Software Engineering 1 (CSS151P), Group 1, Section AM6
 
 MediLink lets participating hospitals securely store, manage and share patient medical records from one central system. Patients decide which hospitals may see their records, and every access is logged.
 
-> **Status:** Step 1 of 8, database and demo data. The website itself starts in step 2 (login page).
+> **Status:** Step 2 of 8. Sign-in works. The dashboard and patient records screens are placeholders for now.
 
 ## Tech stack
 
 | Part | Technology |
 | --- | --- |
-| Frontend | HTML, CSS, JavaScript (server-rendered with EJS from step 2) |
+| Frontend | HTML, CSS, JavaScript (server-rendered with EJS) |
 | Backend | Node.js + Express |
 | Database | MySQL 8 |
 | Tools | Visual Studio Code, Git and GitHub, Windows 10/11 |
@@ -74,6 +74,28 @@ Type `RESET` when asked. The script:
 
 Run it again any time you want a clean copy of the demo data.
 
+### 5. Start the website
+
+Make sure `SESSION_SECRET` is filled in, then run:
+
+```
+npm start
+```
+
+Open <http://localhost:3000>. Press `Ctrl+C` to stop the server. Use `npm run dev` to restart automatically while you edit.
+
+### 6. Turn on HTTPS (recommended before a demo)
+
+Install [mkcert](https://github.com/FiloSottile/mkcert#windows), then run these in the project folder:
+
+```
+mkcert -install
+mkdir certs
+mkcert -cert-file certs/localhost.pem -key-file certs/localhost-key.pem localhost
+```
+
+Restart with `npm start` and open <https://localhost:3000>. The `certs` folder is never committed.
+
 ## Demo data
 
 Everything is fictional. All demo accounts use the password `MediLink2026!`, except two accounts that use `TempPass123` and must change it on first login.
@@ -103,12 +125,18 @@ Patients log in with their MediLink ID (`ML-2026-000001` to `ML-2026-000008`). A
 ## Project structure
 
 ```
+public/             Stylesheet, small browser script, logo
 database/
   schema.sql        All tables, with comments on the important rules
   seed-data.js      Fictional demo hospitals, users, patients and visits
 scripts/
   db-reset.js       Rebuilds the database and loads the demo data (npm run db:reset)
 src/
+  app.js            Web server setup
+  routes/auth.js    Sign in, sign out, change password
+  services/         Account checks and lockout, activity log
+  middleware/       Login gate and form protection
+  views/            Page templates (EJS)
   config/db.js      MySQL connection pool
   utils/crypto.js   Encryption for PhilHealth numbers
   utils/patientIds.js  MediLink ID format and PhilHealth number cleanup
@@ -117,7 +145,7 @@ src/
 ## Build plan
 
 1. ✅ Database and demo data
-2. Login and authentication
+2. ✅ Login and authentication
 3. Hospitals and user accounts
 4. Patient registration and consent
 5. Medical records

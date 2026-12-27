@@ -1,0 +1,71 @@
+<%- include('partials/head', { title: 'Sign in' }) %>
+<% const patient = type === 'patient'; %>
+<body class="auth">
+  <main class="auth-main">
+    <%- include('partials/brand') %>
+
+    <div class="auth-form">
+      <h1>Sign in</h1>
+      <p class="lede">Patient records for participating hospitals.</p>
+
+      <% if (notice) { %><p class="message message-info" role="status"><%= notice %></p><% } %>
+      <% if (error) { %>
+        <div class="message message-error" role="alert" id="form-error">
+          <strong><%= error %></strong>
+          <span>For your security, 5 failed tries lock an account for 15 minutes.</span>
+        </div>
+      <% } %>
+
+      <form method="post" action="/login" id="login-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <fieldset class="segmented">
+          <legend class="visually-hidden">I am signing in as</legend>
+          <input type="radio" name="type" id="type-staff" value="staff" <%= patient ? '' : 'checked' %>>
+          <label for="type-staff">Hospital staff</label>
+          <input type="radio" name="type" id="type-patient" value="patient" <%= patient ? 'checked' : '' %>>
+          <label for="type-patient">Patient</label>
+          <span class="segmented-thumb" aria-hidden="true"></span>
+        </fieldset>
+
+        <label class="field-label" for="identifier"><%= patient ? 'MediLink ID' : 'Work email' %></label>
+        <input class="field" type="text" id="identifier" name="identifier" required maxlength="150"
+               value="<%= identifier %>" autocomplete="username" autocapitalize="none" spellcheck="false"
+               placeholder="<%= patient ? 'ML-2026-000001' : 'name@hospital.ph' %>"
+               <%- error ? 'aria-describedby="form-error"' : 'autofocus' %>>
+
+        <label class="field-label" for="password">Password</label>
+        <div class="field-group">
+          <input class="field" type="password" id="password" name="password" required maxlength="200"
+                 autocomplete="current-password">
+          <button type="button" class="reveal" data-reveal="password" aria-pressed="false" hidden>Show</button>
+        </div>
+        <p class="hint" id="caps-hint" hidden>Caps Lock is on.</p>
+
+        <button class="button" type="submit" data-busy="Signing in…">Sign in</button>
+      </form>
+
+      <details class="help">
+        <summary>Forgot your password?</summary>
+        <p data-for="staff" <%= patient ? 'hidden' : '' %>>Ask your hospital administrator for a temporary password.</p>
+        <p data-for="patient" <%= patient ? '' : 'hidden' %>>Visit the records desk of a hospital where you’re registered. Bring a valid ID.</p>
+      </details>
+    </div>
+
+    <p class="fine-print">For authorized users only. Sign-ins and record views are logged.</p>
+  </main>
+
+  <aside class="auth-aside" aria-labelledby="aside-title">
+    <div>
+      <h2 id="aside-title">A patient’s history, wherever they’re treated.</h2>
+      <dl class="principles">
+        <div><dt>Consent</dt><dd>Patients decide which hospitals can see records made elsewhere.</dd></div>
+        <div><dt>Accountability</dt><dd>Every time a record is opened, it is written down.</dd></div>
+        <div><dt>Continuity</dt><dd>Mistakes are struck through with a reason. Nothing is erased.</dd></div>
+      </dl>
+    </div>
+  </aside>
+
+  <script src="/js/auth.js" defer></script>
+</body>
+</html>
