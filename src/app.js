@@ -11,8 +11,10 @@ require('dotenv').config({ quiet: true });
 
 const { pool } = require('./config/db');
 const csrf = require('./middleware/csrf');
-const { loadAccount, requireLogin, requireType, homeFor } = require('./middleware/auth');
+const { loadAccount, requireLogin, requireType, requireRole, homeFor } = require('./middleware/auth');
 const authRoutes = require('./routes/auth');
+const hospitalRoutes = require('./routes/hospitals');
+const accountRoutes = require('./routes/accounts');
 
 const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 const root = path.join(__dirname, '..');
@@ -58,6 +60,12 @@ app.use(loadAccount);
 app.use(authRoutes);
 
 app.get('/', (req, res) => res.redirect(req.account ? homeFor(req.account) : '/login'));
+
+// Who manages whom: System Admin -> hospitals and their admins, Hospital Admin -> own doctors and records staff
+const systemAdmin = [requireLogin, requireRole('system_admin')];
+app.use('/hospitals/:hospitalId/admins', systemAdmin, accountRoutes.hospitalAdminScope, accountRoutes.router);
+app.use('/hospitals', systemAdmin, hospitalRoutes);
+app.use('/staff', requireLogin, requireRole('hospital_admin'), accountRoutes.staffScope, accountRoutes.router);
 
 // Placeholders until the dashboard and patient portal are built in later steps
 app.get('/home', requireLogin, requireType('user'), (req, res) => res.render('home', { title: 'Dashboard' }));

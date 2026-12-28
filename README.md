@@ -5,7 +5,7 @@ Software Engineering 1 (CSS151P), Group 1, Section AM6
 
 MediLink lets participating hospitals securely store, manage and share patient medical records from one central system. Patients decide which hospitals may see their records, and every access is logged.
 
-> **Status:** Step 2 of 8. Sign-in works. The dashboard and patient records screens are placeholders for now.
+> **Status:** Step 3 of 8. Sign-in, hospital registration and staff accounts work. The dashboard and patient records screens are placeholders for now.
 
 ## Tech stack
 
@@ -117,6 +117,9 @@ Patients log in with their MediLink ID (`ML-2026-000001` to `ML-2026-000008`). A
 
 ## How access works (short version)
 
+- The **System Admin** registers hospitals and manages their administrators. A **Hospital Admin** manages only the doctors and records staff of their own hospital. Neither can open medical records.
+- New accounts and password resets give a **temporary password**, shown once. The person must replace it when they first sign in.
+- Accounts and hospitals are **disabled, never deleted**. Disabling one, or changing a password, ends the affected sessions right away.
 - There is **one shared database**. Every visit belongs to the hospital that recorded it, and only that hospital can edit it.
 - A hospital can always see the records it created itself. It can see records **from other hospitals** only while the patient's consent for that hospital is active.
 - Medical records are **never deleted**. Edits keep the old version in `record_revisions`, and wrong entries are voided with a reason.
@@ -133,10 +136,13 @@ scripts/
   db-reset.js       Rebuilds the database and loads the demo data (npm run db:reset)
 src/
   app.js            Web server setup
-  routes/auth.js    Sign in, sign out, change password
-  services/         Account checks and lockout, activity log
-  middleware/       Login gate and form protection
+  routes/auth.js       Sign in, sign out, change password
+  routes/hospitals.js  Register, edit and disable hospitals (System Admin)
+  routes/accounts.js   Add, edit, reset and disable accounts (both kinds of admin)
+  services/         Database work: sign-in and lockout, hospitals, users, activity log
+  middleware/       Login and role gates, form protection
   views/            Page templates (EJS)
+  utils/validate.js Form checks
   config/db.js      MySQL connection pool
   utils/crypto.js   Encryption for PhilHealth numbers
   utils/patientIds.js  MediLink ID format and PhilHealth number cleanup
@@ -146,7 +152,7 @@ src/
 
 1. ✅ Database and demo data
 2. ✅ Login and authentication
-3. Hospitals and user accounts
+3. ✅ Hospitals and user accounts
 4. Patient registration and consent
 5. Medical records
 6. Record sharing and patient portal

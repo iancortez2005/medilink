@@ -1,0 +1,36 @@
+<%- include('../partials/head', { title: 'Hospitals' }) %>
+<body>
+  <%- include('../partials/topbar', { section: '/hospitals' }) %>
+  <main class="page page-wide">
+    <div class="page-head">
+      <div>
+        <h1>Participating <em>hospitals</em></h1>
+        <p class="lede">Register hospitals and manage who runs each one.</p>
+      </div>
+      <a class="button button-inline" href="/hospitals/new">Register a hospital</a>
+    </div>
+
+    <% if (!hospitals.length) { %>
+      <p class="card empty">No hospitals yet. Register the first one to get started.</p>
+    <% } else { %>
+      <div class="card table-card">
+        <table class="table">
+          <thead><tr><th>Hospital</th><th>Code</th><th>Address</th><th class="num">Admins</th><th class="num">Staff</th><th>Status</th></tr></thead>
+          <tbody>
+            <% hospitals.forEach((h) => { %>
+              <tr>
+                <td><a class="row-link" href="/hospitals/<%= h.id %>"><%= h.name %></a></td>
+                <td><%= h.code %></td>
+                <td><%= h.address %></td>
+                <td class="num"><%= h.admins %></td>
+                <td class="num"><%= h.staff %></td>
+                <td><span class="pill <%= h.is_active ? 'pill-on' : 'pill-off' %>"><%= h.is_active ? 'Active' : 'Disabled' %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">Admin and staff counts include enabled accounts only.</p>
+    <% } %>
+  </main>
+<%- include('../partials/foot') %>

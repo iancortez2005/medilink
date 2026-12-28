@@ -1,18 +1,17 @@
 const express = require('express');
 const accounts = require('../services/accounts');
-const { logActivity } = require('../services/activityLog');
+const { logActivity, actor } = require('../services/activityLog');
 const { requireLogin, homeFor } = require('../middleware/auth');
 
 const router = express.Router();
 
-const actor = (a) => ({ actorType: a.type, actorId: a.id, actorRole: a.role, hospitalId: a.hospital_id });
-
 // A fresh session ID after sign-in stops "session fixation" attacks.
-function startSession(req, account) {
+async function startSession(req, { type, id }) {
+  const stamp = accounts.passwordStamp(await accounts.findById(type, id));
   return new Promise((resolve, reject) => {
     req.session.regenerate((err) => {
       if (err) return reject(err);
-      req.session.auth = { type: account.type, id: account.id };
+      req.session.auth = { type, id, stamp };
       req.session.save((saveErr) => (saveErr ? reject(saveErr) : resolve()));
     });
   });

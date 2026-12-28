@@ -1,0 +1,25 @@
+<%- include('../partials/head', { title: 'Register a hospital' }) %>
+<body>
+  <%- include('../partials/topbar', { section: '/hospitals' }) %>
+  <main class="page">
+    <a class="back" href="/hospitals">Hospitals</a>
+    <h1>Register a <em>hospital</em></h1>
+    <p class="lede">Each hospital starts with one administrator, who then adds its doctors and records staff.</p>
+
+    <form method="post" action="/hospitals" class="linked-steps">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <fieldset class="card">
+        <legend>Hospital</legend>
+        <%- include('../partials/input', { name: 'name', label: 'Hospital name', value: form.name, errors, attrs: 'autofocus' }) %>
+        <%- include('../partials/input', { name: 'code', label: 'Short code', value: form.code, errors, max: 10, hint: 'Letters and numbers, like SAMC. It can’t be changed later.' }) %>
+        <%- include('../partials/input', { name: 'address', label: 'Address', value: form.address, errors, max: 255 }) %>
+      </fieldset>
+      <fieldset class="card">
+        <legend>First administrator</legend>
+        <%- include('../partials/input', { name: 'fullName', label: 'Full name', value: form.fullName, errors }) %>
+        <%- include('../partials/input', { name: 'email', label: 'Work email', value: form.email, errors, type: 'email', hint: 'They sign in with this email. You’ll get a temporary password to pass on.' }) %>
+      </fieldset>
+      <button class="button button-inline" type="submit" data-busy="Registering…">Register hospital</button>
+    </form>
+  </main>
+<%- include('../partials/foot') %>

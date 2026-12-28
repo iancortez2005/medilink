@@ -1,0 +1,33 @@
+<%- include('../partials/head', { title: hospital.name }) %>
+<body>
+  <%- include('../partials/topbar', { section: '/hospitals' }) %>
+  <main class="page page-wide">
+    <a class="back" href="/hospitals">Hospitals</a>
+    <h1><%= hospital.name %></h1>
+    <p class="lede"><%= hospital.code %> <span class="pill <%= hospital.is_active ? 'pill-on' : 'pill-off' %>"><%= hospital.is_active ? 'Active' : 'Disabled' %></span></p>
+    <% if (notice) { %><p class="message message-info" role="status"><%= notice %></p><% } %>
+
+    <section>
+      <div class="section-head">
+        <h2>Administrators</h2>
+        <a href="/hospitals/<%= hospital.id %>/admins/new">Add an administrator</a>
+      </div>
+      <% if (admins.length) { %><%- include('../partials/people-table', { people: admins, base: `/hospitals/${hospital.id}/admins` }) %>
+      <% } else { %><p class="card empty">This hospital has no administrator yet.</p><% } %>
+    </section>
+
+    <section class="narrow">
+      <h2>Hospital details</h2>
+      <form method="post" action="/hospitals/<%= hospital.id %>" class="card">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <%- include('../partials/input', { name: 'name', label: 'Hospital name', value: form.name, errors }) %>
+        <%- include('../partials/input', { name: 'address', label: 'Address', value: form.address, errors, max: 255 }) %>
+        <button class="button button-inline" type="submit" data-busy="Saving…">Save changes</button>
+      </form>
+
+      <%- include('../partials/toggle-active', {
+        action: `/hospitals/${hospital.id}/status`, active: hospital.is_active, noun: 'hospital',
+        effect: 'Everyone who works here will be signed out and can’t sign in until you enable it again. No accounts or records are deleted.' }) %>
+    </section>
+  </main>
+<%- include('../partials/foot') %>
