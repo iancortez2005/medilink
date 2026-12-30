@@ -1,0 +1,24 @@
+<%# Needs: visits, patient. The hospital is shown to doctors only, because Records Staff see just their own hospital's visits. %>
+<% if (visits.length) { %>
+  <div class="card table-card">
+    <table class="table">
+      <thead><tr><th>Date</th><th>Reason for the visit</th><th>Diagnosis</th><th>Doctor</th></tr></thead>
+      <tbody>
+        <% visits.forEach((v) => { %>
+          <tr>
+            <td class="date"><%= v.visit_date.slice(0, 10) %></td>
+            <td>
+              <a class="row-link <%= v.is_voided ? 'struck' : '' %>" href="/patients/<%= patient.id %>/visits/<%= v.id %>"><%= v.chief_complaint %></a>
+              <% if (v.is_voided) { %><span class="pill pill-off">Voided</span><% } %>
+              <% if (v.document_count) { %><small><%= v.document_count %> <%= v.document_count === 1 ? 'document' : 'documents' %></small><% } %>
+            </td>
+            <td><%= v.is_voided ? '–' : v.diagnoses || 'None yet' %></td>
+            <td><%= v.doctor_name %><% if (account.role === 'doctor') { %><small><%= v.hospital_name %></small><% } %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } else { %>
+  <p class="card empty">No visits recorded yet.</p>
+<% } %>

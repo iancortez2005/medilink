@@ -1,0 +1,109 @@
+<%- include('../partials/head', { title: visit.chief_complaint }) %>
+<%
+  const base = `/patients/${patient.id}/visits/${visit.id}`;
+  const own = visit.hospital_id === account.hospital_id;
+  const sections = [
+    { kind: 'diagnosis', title: 'Diagnoses', none: 'No diagnosis recorded.', describe: (e) => e.description + (e.icd10_code ? ` (${e.icd10_code})` : '') },
+    { kind: 'treatment', title: 'Treatments', none: 'No treatments recorded.', describe: (e) => e.description },
+    { kind: 'prescription', title: 'Prescriptions', none: 'No prescriptions recorded.',
+      describe: (e) => `${e.drug_name} ${e.dosage}, ${e.frequency}, for ${e.duration}${e.instructions ? `. ${e.instructions}` : ''}` },
+  ];
+  const describeVisit = (v) => `${v.visit_date.slice(0, 16)}: ${v.chief_complaint}${v.notes ? `\n${v.notes}` : ''}`;
+%>
+<body>
+  <%- include('../partials/topbar', { section: '/patients' }) %>
+  <main class="page">
+    <a class="back" href="/patients/<%= patient.id %>"><%= patient.first_name %> <%= patient.last_name %></a>
+    <h1 class="<%= visit.is_voided ? 'struck' : '' %>"><%= visit.chief_complaint %></h1>
+    <p class="lede">
+      <%= visit.visit_date.slice(0, 16) %>, <%= visit.hospital_name %>
+      <% if (visit.is_voided) { %><span class="pill pill-off">Voided</span><% } %>
+      <% if (!own) { %><span class="pill pill-wait">Shared, view only</span><% } %>
+    </p>
+    <% if (notice) { %><p class="message message-info" role="status"><%= notice %></p><% } %>
+    <% if (message) { %><p class="message message-error" role="alert"><%= message %></p><% } %>
+
+    <div class="card entry-card">
+      <div class="entry">
+        <p class="lines"><%= visit.notes || 'No notes.' %></p>
+        <%- include('../partials/record-trail', { entry: visit, author: visit.doctor_name, date: visit.created_at, describe: describeVisit }) %>
+        <% if (can.editVisit) { %>
+          <div class="entry-tools">
+            <a href="<%= base %>/edit">Edit</a>
+            <%- include('../partials/void-form', { action: `${base}/void`, noun: 'visit', id: 'visit' }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <% sections.forEach(({ kind, title, none, describe }) => { const entries = visit.entries[kind]; %>
+      <section>
+        <h2><%= title %></h2>
+        <div class="card entry-card">
+          <% entries.forEach((e) => { %>
+            <div class="entry">
+              <% if (kind === 'prescription') { %>
+                <p class="entry-main <%= e.is_voided ? 'struck' : '' %>"><%= e.drug_name %> <%= e.dosage %></p>
+                <p class="<%= e.is_voided ? 'struck' : '' %>"><%= e.frequency %>, for <%= e.duration %><%= e.instructions ? `. ${e.instructions}` : '' %></p>
+              <% } else { %>
+                <p class="entry-main lines <%= e.is_voided ? 'struck' : '' %>"><%= e.description %><% if (e.icd10_code) { %> <span class="code"><%= e.icd10_code %></span><% } %></p>
+              <% } %>
+              <%- include('../partials/record-trail', { entry: e, author: e.author_name, date: e.created_at, describe }) %>
+              <% if (can.editEntry(e)) { %>
+                <div class="entry-tools">
+                  <a href="<%= base %>/entries/<%= kind %>/<%= e.id %>/edit">Edit</a>
+                  <%- include('../partials/void-form', { action: `${base}/entries/${kind}/${e.id}/void`, noun: ENTRIES[kind].noun, id: `${kind}-${e.id}` }) %>
+                </div>
+              <% } %>
+            </div>
+          <% }) %>
+          <% if (!entries.length) { %><p class="entry none"><%= none %></p><% } %>
+          <% if (can.addEntries) { %>
+            <details class="help add">
+              <summary>Add a <%= ENTRIES[kind].noun %></summary>
+              <form method="post" action="<%= base %>/entries/<%= kind %>">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <%- include('../partials/record-fields', { fields: ENTRIES[kind].fields, form: {}, errors: {}, prefix: `${kind}-` }) %>
+                <button class="button button-inline" type="submit" data-busy="Saving…">Add <%= ENTRIES[kind].noun %></button>
+              </form>
+            </details>
+          <% } %>
+        </div>
+      </section>
+    <% }) %>
+
+    <section id="documents">
+      <h2>Documents</h2>
+      <div class="card entry-card">
+        <% visit.entries.attachment.forEach((d) => { %>
+          <div class="entry">
+            <p class="entry-main">
+              <% if (d.is_voided || visit.is_voided) { %><span class="struck"><%= d.description || d.original_name %></span>
+              <% } else { %><a href="<%= base %>/documents/<%= d.id %>" target="_blank" rel="noopener"><%= d.description || d.original_name %></a><% } %>
+            </p>
+            <p><%= d.original_name %>, <%= d.size_bytes < 1048576 ? `${Math.ceil(d.size_bytes / 1024)} KB` : `${(d.size_bytes / 1048576).toFixed(1)} MB` %></p>
+            <%- include('../partials/record-trail', { entry: d, author: d.author_name, date: d.uploaded_at, describe: () => '' }) %>
+            <% if (can.attach && !d.is_voided) { %>
+              <div class="entry-tools"><%- include('../partials/void-form', { action: `${base}/documents/${d.id}/void`, noun: 'document', id: `document-${d.id}` }) %></div>
+            <% } %>
+          </div>
+        <% }) %>
+        <% if (!visit.entries.attachment.length) { %><p class="entry none">No documents attached.<%= can.addEntries ? ' Records Staff can attach lab results and other files.' : '' %></p><% } %>
+        <% if (can.attach) { %>
+          <details class="help add" <%= upload.error ? 'open' : '' %>>
+            <summary>Attach a document</summary>
+            <%# The token must come before the file: if the file is too large, the server stops reading there %>
+            <form method="post" action="<%= base %>/documents" enctype="multipart/form-data">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <%- include('../partials/input', { name: 'description', label: 'What is this document?', value: upload.description, errors: {}, max: 255, attrs: 'placeholder="Chest X-ray result"' }) %>
+              <label class="field-label" for="document">File</label>
+              <input class="field file" type="file" id="document" name="document" required accept=".pdf,.jpg,.jpeg,.png" aria-describedby="document-note" <%- upload.error ? 'aria-invalid="true"' : '' %>>
+              <p class="hint <%= upload.error ? 'hint-error' : '' %>" id="document-note"><%= upload.error || 'PDF, JPG or PNG, up to 5 MB.' %></p>
+              <button class="button button-inline" type="submit" data-busy="Uploading…">Attach document</button>
+            </form>
+          </details>
+        <% } %>
+      </div>
+    </section>
+  </main>
+<%- include('../partials/foot') %>

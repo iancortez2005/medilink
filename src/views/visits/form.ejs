@@ -1,0 +1,16 @@
+<%- include('../partials/head', { title: visit ? 'Edit visit' : 'Record a visit' }) %>
+<% const name = `${patient.first_name} ${patient.last_name}`; const base = `/patients/${patient.id}`; %>
+<body>
+  <%- include('../partials/topbar', { section: '/patients' }) %>
+  <main class="page">
+    <a class="back" href="<%= visit ? `${base}/visits/${visit.id}` : base %>"><%= visit ? 'Back to the visit' : name %></a>
+    <h1><%= visit ? 'Edit' : 'Record a' %> <em>visit</em></h1>
+    <p class="lede"><%= name %>, <%= patient.medilink_id %>. <%= visit ? 'The current version is kept in the history.' : 'You can add diagnoses, treatments and prescriptions next.' %></p>
+
+    <form method="post" action="<%= base %>/visits<%= visit ? `/${visit.id}` : '' %>" class="card">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <%- include('../partials/record-fields', { fields, form, errors, dateLimit: latest }) %>
+      <button class="button button-inline" type="submit" data-busy="Saving…"><%= visit ? 'Save changes' : 'Save visit' %></button>
+    </form>
+  </main>
+<%- include('../partials/foot') %>

@@ -1,0 +1,31 @@
+<%# The doctor's page for one patient %>
+<%- include('../partials/head', { title: `${patient.first_name} ${patient.last_name}` }) %>
+<% const shared = patient.consent === 'active'; %>
+<body>
+  <%- include('../partials/topbar', { section: '/patients' }) %>
+  <main class="page page-records">
+    <a class="back" href="/patients">Patients</a>
+    <div class="page-head">
+      <div>
+        <h1><%= patient.first_name %> <%= patient.middle_name || '' %> <%= patient.last_name %></h1>
+        <p class="lede"><%= patient.medilink_id %></p>
+      </div>
+      <a class="button button-inline" href="/patients/<%= patient.id %>/visits/new">Record a visit</a>
+    </div>
+
+    <dl class="card facts facts-wide">
+      <div><dt>Date of birth</dt><dd><%= patient.birthdate %></dd></div>
+      <div><dt>Sex</dt><dd><%= patient.sex === 'female' ? 'Female' : 'Male' %></dd></div>
+      <div><dt>Contact number</dt><dd><%= patient.contact_number || 'None' %></dd></div>
+      <div><dt>Address</dt><dd><%= patient.address || 'None' %></dd></div>
+    </dl>
+
+    <section>
+      <h2>Medical history</h2>
+      <p class="message message-info"><%= shared
+        ? `${patient.first_name} lets your hospital see visits from every MediLink hospital.`
+        : `Showing only visits recorded at ${account.hospital_name}. ${patient.first_name} hasn’t given your hospital permission to see records from other hospitals. Records Staff can ask and record it.` %></p>
+      <%- include('../partials/visit-list', { visits, patient }) %>
+    </section>
+  </main>
+<%- include('../partials/foot') %>

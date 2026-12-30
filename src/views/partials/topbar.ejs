@@ -1,6 +1,6 @@
 <%
   const roleNames = { system_admin: 'System Admin', hospital_admin: 'Hospital Admin', doctor: 'Doctor / HCP', records_staff: 'Records Staff', patient: 'Patient' };
-  const links = { system_admin: [['/hospitals', 'Hospitals']], hospital_admin: [['/staff', 'Staff accounts'], ['/patients', 'Patients']], records_staff: [['/patients', 'Patients']] }[account.role] || [];
+  const links = { system_admin: [['/hospitals', 'Hospitals']], hospital_admin: [['/staff', 'Staff accounts'], ['/patients', 'Patients']], records_staff: [['/patients', 'Patients']], doctor: [['/patients', 'Patients']] }[account.role] || [];
   const current = locals.section || '';
 %>
 <header class="topbar">

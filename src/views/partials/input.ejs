@@ -1,8 +1,15 @@
-<%# One labelled text box with its hint and error. Needs: name, label, value, errors. Optional: hint, type, max, attrs, optional (may be left blank) %>
-<% const problem = errors[name]; const note = locals.hint; %>
-<label class="field-label" for="<%= name %>"><%= label %></label>
-<input class="field" type="<%= locals.type || 'text' %>" id="<%= name %>" name="<%= name %>" value="<%= value || '' %>" <%= locals.optional ? '' : 'required' %>
+<%# One labelled text box with its hint and error. Needs: name, label, value, errors. Optional: hint, type, max, attrs, optional (may be left blank),
+    lines (makes a taller box), id (when two forms on a page share a name) %>
+<% const problem = errors[name]; const note = locals.hint; const id = locals.id || name; %>
+<label class="field-label" for="<%= id %>"><%= label %></label>
+<% if (locals.lines) { %>
+<textarea class="field" rows="<%= lines %>" id="<%= id %>" name="<%= name %>" <%= locals.optional ? '' : 'required' %>
+          maxlength="<%= max %>" <%- problem ? 'aria-invalid="true"' : '' %>
+          <%- problem || note ? `aria-describedby="${id}-note"` : '' %>><%= value || '' %></textarea>
+<% } else { %>
+<input class="field" type="<%= locals.type || 'text' %>" id="<%= id %>" name="<%= name %>" value="<%= value || '' %>" <%= locals.optional ? '' : 'required' %>
        maxlength="<%= locals.max || 150 %>" autocomplete="off" <%- problem ? 'aria-invalid="true"' : '' %>
-       <%- problem || note ? `aria-describedby="${name}-note"` : '' %> <%- locals.attrs || '' %>>
-<% if (problem) { %><p class="hint hint-error" id="<%= name %>-note"><%= problem %></p>
-<% } else if (note) { %><p class="hint" id="<%= name %>-note"><%= note %></p><% } %>
+       <%- problem || note ? `aria-describedby="${id}-note"` : '' %> <%- locals.attrs || '' %>>
+<% } %>
+<% if (problem) { %><p class="hint hint-error" id="<%= id %>-note"><%= problem %></p>
+<% } else if (note) { %><p class="hint" id="<%= id %>-note"><%= note %></p><% } %>

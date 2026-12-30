@@ -1,0 +1,11 @@
+<%# Needs: action, noun, id. A second click and a reason are required because this can't be undone. %>
+<details class="help danger-zone">
+  <summary>Void</summary>
+  <form method="post" action="<%= action %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label class="field-label" for="void-<%= id %>">What’s wrong with this <%= noun %>?</label>
+    <input class="field" id="void-<%= id %>" name="reason" required minlength="3" maxlength="255" autocomplete="off">
+    <p class="hint">It stays in the history, crossed out with your reason. This can’t be undone.</p>
+    <button class="button button-inline button-danger" type="submit" data-busy="Voiding…">Void this <%= noun %></button>
+  </form>
+</details>

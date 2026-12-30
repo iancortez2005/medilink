@@ -5,7 +5,7 @@ Software Engineering 1 (CSS151P), Group 1, Section AM6
 
 MediLink lets participating hospitals securely store, manage and share patient medical records from one central system. Patients decide which hospitals may see their records, and every access is logged.
 
-> **Status:** Step 4 of 8. Sign-in, hospitals, staff accounts, patient registration and sharing permission work. The dashboard and medical records screens are placeholders for now.
+> **Status:** Step 5 of 8. Sign-in, hospitals, staff accounts, patient registration, sharing permission and medical records work. The dashboard and the patient's own screens are placeholders for now.
 
 ## Tech stack
 
@@ -72,7 +72,7 @@ Type `RESET` when asked. The script:
 2. Creates the app's MySQL account (`medilink_app`) with only the rights it needs. For example, it can't edit or delete activity logs or saved record versions.
 3. Loads the demo data from `database/seed-data.js` and prints every demo login.
 
-Run it again any time you want a clean copy of the demo data, and **after pulling an update that changes `database/schema.sql`** (the database safety rules after step 4 did). It erases anything you added yourself.
+Run it again any time you want a clean copy of the demo data, and **after pulling an update that changes `database/schema.sql`** (the database safety rules after step 4 did). It erases anything you added yourself, including uploaded documents.
 
 ### 5. Start the website
 
@@ -125,7 +125,10 @@ Patients log in with their MediLink ID (`ML-2026-000001` to `ML-2026-000008`). A
 - Accounts and hospitals are **disabled, never deleted**. Disabling one, or changing a password, ends the affected sessions right away.
 - There is **one shared database**. Every visit belongs to the hospital that recorded it, and only that hospital can edit it.
 - A hospital can always see the records it created itself. It can see records **from other hospitals** only while the patient's consent for that hospital is active.
-- Medical records are **never deleted**. Edits keep the old version in `record_revisions`, and wrong entries are voided with a reason.
+- **Doctors** record visits and add diagnoses, treatments and prescriptions at their own hospital. They can add to a colleague's visit, but change only what they wrote themselves.
+- **Records Staff** see only the visits recorded at their own hospital, and can attach documents to them (PDF, JPG or PNG, up to 5 MB). They can't write medical entries.
+- Uploaded documents are stored in `storage/attachments`, outside the public folder. Every time one is opened, the same access rules are checked and the view is logged.
+- Medical records are **never deleted**. Edits keep the old version in `record_revisions`, and wrong entries are voided with a reason. They stay visible, crossed out.
 - Every login, record view and change is written to `activity_logs`, and the app's database account can only add to that table.
 
 ## Project structure
@@ -143,10 +146,12 @@ src/
   routes/hospitals.js  Register, edit and disable hospitals (System Admin)
   routes/accounts.js   Add, edit, reset and disable accounts (both kinds of admin)
   routes/patients.js   Register, link and edit patients, sharing permission, patient sign-ins
-  services/         Database work: sign-in and lockout, hospitals, users, patients, activity log
+  routes/records.js    Visits, diagnoses, treatments, prescriptions and documents
+  services/         Database work: sign-in and lockout, hospitals, users, patients, records, uploads, activity log
   middleware/       Login and role gates, form protection
   views/            Page templates (EJS)
   utils/validate.js Form checks
+  utils/recordFields.js  The boxes and checks for each kind of medical record
   config/db.js      MySQL connection pool
   utils/crypto.js   Encryption for PhilHealth numbers
   utils/patientIds.js  MediLink ID format and PhilHealth number cleanup
@@ -158,7 +163,7 @@ src/
 2. ✅ Login and authentication
 3. ✅ Hospitals and user accounts
 4. ✅ Patient registration and consent
-5. Medical records
+5. ✅ Medical records
 6. Record sharing and patient portal
 7. Activity logs and dashboard
 8. Backups and documentation

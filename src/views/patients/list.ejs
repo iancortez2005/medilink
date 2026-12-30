@@ -8,7 +8,7 @@
         <h1>Registered <em>patients</em></h1>
         <p class="lede">Patients of <%= account.hospital_name %>.</p>
       </div>
-      <a class="button button-inline" href="/patients/new">Register a patient</a>
+      <% if (account.role !== 'doctor') { %><a class="button button-inline" href="/patients/new">Register a patient</a><% } %>
     </div>
 
     <form method="get" action="/patients" class="filters" role="search">
@@ -41,7 +41,7 @@
       </div>
       <% if (more) { %><p class="hint">Showing the first <%= limit %> patients. Search by name or MediLink ID to find others.</p><% } %>
     <% } else { %>
-      <p class="card empty"><%= filtered ? 'No patients at your hospital match your search.' : 'No patients yet. Register the first one to get started.' %></p>
+      <p class="card empty"><%= filtered ? 'No patients at your hospital match your search.' : account.role === 'doctor' ? 'No patients yet. Records Staff register them.' : 'No patients yet. Register the first one to get started.' %></p>
     <% } %>
   </main>
 <%- include('../partials/foot') %>

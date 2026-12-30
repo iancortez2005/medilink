@@ -1,0 +1,17 @@
+<%# Editing an entry, or fixing a new one that had a mistake %>
+<%- include('../partials/head', { title: `${entry ? 'Edit' : 'Add a'} ${noun}` }) %>
+<% const base = `/patients/${patient.id}/visits/${visit.id}`; %>
+<body>
+  <%- include('../partials/topbar', { section: '/patients' }) %>
+  <main class="page">
+    <a class="back" href="<%= base %>">Back to the visit</a>
+    <h1><%= entry ? 'Edit' : 'Add a' %> <em><%= noun %></em></h1>
+    <p class="lede"><%= patient.first_name %> <%= patient.last_name %>, visit on <%= visit.visit_date.slice(0, 10) %>.<%= entry ? ' The current version is kept in the history.' : '' %></p>
+
+    <form method="post" action="<%= base %>/entries/<%= kind %><%= entry ? `/${entry.id}` : '' %>" class="card">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <%- include('../partials/record-fields', { fields, form, errors }) %>
+      <button class="button button-inline" type="submit" data-busy="Saving…"><%= entry ? 'Save changes' : `Add ${noun}` %></button>
+    </form>
+  </main>
+<%- include('../partials/foot') %>

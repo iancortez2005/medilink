@@ -1,26 +1,11 @@
 // Patient profiles, their link to each hospital, their sign-in, and their permission to share records.
-const { pool } = require('../config/db');
+const { pool, inTransaction } = require('../config/db');
 const { hashPassword } = require('./accounts');
 const { generateTempPassword } = require('./users');
 const { encrypt, decrypt, lookupHash } = require('../utils/crypto');
 const { formatMedilinkId, normalizeMedilinkId, normalizePhilhealth } = require('../utils/patientIds');
 
 const PAGE_SIZE = 50;
-
-async function inTransaction(work) {
-  const conn = await pool.getConnection();
-  try {
-    await conn.beginTransaction();
-    const result = await work(conn);
-    await conn.commit();
-    return result;
-  } catch (err) {
-    await conn.rollback();
-    throw err;
-  } finally {
-    conn.release();
-  }
-}
 
 // 'active' while this hospital holds the patient's permission, 'revoked' if it was withdrawn, otherwise 'none'
 const CONSENT_STATUS = `

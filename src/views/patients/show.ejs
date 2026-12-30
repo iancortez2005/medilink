@@ -24,6 +24,13 @@
       </dl>
     </section>
 
+    <% if (visits) { %>
+      <section>
+        <h2>Visits at your hospital</h2>
+        <%- include('../partials/visit-list', { visits }) %>
+      </section>
+    <% } %>
+
     <section>
       <h2>Sharing permission <%- include('../partials/consent-pill', { consent: patient.consent }) %></h2>
       <div class="card">

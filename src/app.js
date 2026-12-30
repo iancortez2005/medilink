@@ -11,6 +11,7 @@ require('dotenv').config({ quiet: true });
 
 const { pool } = require('./config/db');
 const csrf = require('./middleware/csrf');
+const { parseUpload } = require('./services/documents');
 const { loadAccount, requireLogin, requireType, requireRole, homeFor } = require('./middleware/auth');
 const authRoutes = require('./routes/auth');
 const hospitalRoutes = require('./routes/hospitals');
@@ -56,6 +57,7 @@ app.use((req, res, next) => {
   res.set('Cache-Control', 'no-store'); // keeps the Back button from revealing pages after sign-out
   next();
 });
+app.use(parseUpload);
 app.use(csrf);
 app.use(loadAccount);
 app.use(authRoutes);
@@ -67,7 +69,7 @@ const systemAdmin = [requireLogin, requireRole('system_admin')];
 app.use('/hospitals/:hospitalId/admins', systemAdmin, accountRoutes.hospitalAdminScope, accountRoutes.router);
 app.use('/hospitals', systemAdmin, hospitalRoutes);
 app.use('/staff', requireLogin, requireRole('hospital_admin'), accountRoutes.staffScope, accountRoutes.router);
-app.use('/patients', requireLogin, requireRole('records_staff', 'hospital_admin'), patientRoutes);
+app.use('/patients', requireLogin, requireRole('doctor', 'records_staff', 'hospital_admin'), patientRoutes);
 
 // Placeholders until the dashboard and patient portal are built in later steps
 app.get('/home', requireLogin, requireType('user'), (req, res) => res.render('home', { title: 'Dashboard' }));

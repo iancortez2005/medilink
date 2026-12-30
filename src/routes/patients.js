@@ -1,8 +1,11 @@
 // Patient registration, profiles and sharing permission, always for the signed-in person's own hospital.
+// Doctors find their patients here and open their medical records (see records.js).
 // Records Staff do everything here. Hospital Admins can register and edit profiles, but only
 // Records Staff record permission and hand out patient sign-ins.
 const express = require('express');
 const patients = require('../services/patients');
+const records = require('../services/records');
+const recordRoutes = require('./records');
 const { logActivity, actor } = require('../services/activityLog');
 const { requireRole } = require('../middleware/auth');
 const { formatPhilhealth, normalizeMedilinkId, normalizePhilhealth } = require('../utils/patientIds');
@@ -10,6 +13,7 @@ const { clean, birthdateError, patientErrors } = require('../utils/validate');
 
 const router = express.Router();
 const staffOnly = requireRole('records_staff');
+const registrars = requireRole('records_staff', 'hospital_admin');
 const isStaff = (req) => req.account.role === 'records_staff';
 
 const NOTICES = {
@@ -58,8 +62,8 @@ router.get('/', async (req, res) => {
 
 // ---- Registering: search every hospital first, then link the profile that exists or create a new one ----
 
-router.get('/new', (req, res) => res.render('patients/check', { form: {}, errors: {} }));
-router.get(['/check', '/link'], (req, res) => res.redirect('/patients/new'));
+router.get('/new', registrars, (req, res) => res.render('patients/check', { form: {}, errors: {} }));
+router.get(['/check', '/link'], registrars, (req, res) => res.redirect('/patients/new'));
 
 async function showMatches(req, res, { matches, form, consentError = null, status = 200 }) {
   // Seeing that another hospital's patient exists is itself an access to patient data, so it is logged
@@ -71,7 +75,7 @@ const showNewForm = (req, res, { form, errors = {}, consent = '', different = fa
   res.status(status).render('patients/new', { form, errors, consent, different });
 
 // Searches are sent as POST so names and ID numbers never end up in the address bar or browser history
-router.post('/check', async (req, res) => {
+router.post('/check', registrars, async (req, res) => {
   const form = { ...readProfile(req.body), idNumber: clean(req.body.idNumber) };
   if (req.body.different === '1') return showNewForm(req, res, { form, different: true });
 
@@ -98,7 +102,7 @@ router.post('/check', async (req, res) => {
   showNewForm(req, res, { form });
 });
 
-router.post('/', async (req, res) => {
+router.post('/', registrars, async (req, res) => {
   const form = readProfile(req.body);
   const { consent } = req.body;
   const different = req.body.different === '1';
@@ -134,7 +138,7 @@ router.post('/', async (req, res) => {
   });
 });
 
-router.post('/link', async (req, res) => {
+router.post('/link', registrars, async (req, res) => {
   const form = { ...readProfile(req.body), idNumber: clean(req.body.medilinkId) };
   const { consent } = req.body;
   // Both values are checked again, so a made-up form can't pull in a patient whose details aren't known
@@ -158,11 +162,16 @@ router.post('/link', async (req, res) => {
 
 // ---- One patient ----
 
+// Visits hold medical information, so Hospital Admins are kept out
+router.use('/:patientId/visits', requireRole('doctor', 'records_staff'), recordRoutes);
+
 router.get('/:patientId', async (req, res) => {
-  const { patient } = req;
+  const { patient, account } = req;
   await log(req, 'patient_view', patient.id);
+  const visits = account.role === 'hospital_admin' ? null : await records.listVisits(account, patient.id);
+  if (account.role === 'doctor') return res.render('patients/chart', { patient, visits });
   res.render('patients/show', {
-    patient, history: await patients.consentHistory(req.account.hospital_id, patient.id),
+    patient, visits, history: await patients.consentHistory(req.account.hospital_id, patient.id),
     canManage: isStaff(req), notice: NOTICES[req.query.notice] || null,
   });
 });
@@ -173,12 +182,12 @@ const profileForm = (p) => ({
   philhealth: p.philhealth ? formatPhilhealth(p.philhealth) : '',
 });
 
-router.get('/:patientId/edit', async (req, res) => {
+router.get('/:patientId/edit', registrars, async (req, res) => {
   await log(req, 'patient_view', req.patient.id, { screen: 'edit' });
   res.render('patients/edit', { patient: req.patient, form: profileForm(req.patient), errors: {} });
 });
 
-router.post('/:patientId', async (req, res) => {
+router.post('/:patientId', registrars, async (req, res) => {
   const { patient } = req;
   const form = readProfile(req.body);
   const errors = patientErrors(form);

@@ -26,4 +26,20 @@ const pool = mysql.createPool({
   connectionLimit: 10,
 });
 
-module.exports = { pool, connectionOptions };
+// Runs several queries as one: they are all saved, or none are.
+async function inTransaction(work) {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const result = await work(conn);
+    await conn.commit();
+    return result;
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
+
+module.exports = { pool, connectionOptions, inTransaction };

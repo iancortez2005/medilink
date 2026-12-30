@@ -1,5 +1,5 @@
 // Rebuilds the MediLink database from scratch: schema, app account with limited rights, then demo data.
-// WARNING: this deletes the existing "medilink" database. Run with:  npm run db:reset
+// WARNING: this deletes the existing "medilink" database and the uploaded documents. Run with:  npm run db:reset
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline/promises');
@@ -11,6 +11,7 @@ const { encrypt, lookupHash } = require('../src/utils/crypto');
 const { formatMedilinkId, normalizePhilhealth } = require('../src/utils/patientIds');
 const seed = require('../database/seed-data');
 const { connectionOptions } = require('../src/config/db');
+const { FOLDER: DOCUMENTS } = require('../src/services/documents');
 
 const BCRYPT_COST = 12;
 const env = process.env;
@@ -31,7 +32,7 @@ function requireEnv(names) {
 async function confirm() {
   if (process.argv.includes('--yes')) return;
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  const answer = await rl.question(`This will DELETE the "${env.DB_NAME}" database and all its data. Type RESET to continue: `);
+  const answer = await rl.question(`This will DELETE the "${env.DB_NAME}" database, all its data and the uploaded documents. Type RESET to continue: `);
   rl.close();
   if (answer.trim() !== 'RESET') {
     console.log('Cancelled. Nothing was changed.');
@@ -209,6 +210,8 @@ function printLogins(patientLogins) {
   requireEnv(['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'DB_ROOT_USER', 'DATA_ENCRYPTION_KEY']);
   await confirm();
   await createDatabase();
+  // Documents belong to records that no longer exist
+  fs.rmSync(DOCUMENTS, { recursive: true, force: true });
   await seedData();
 })().catch((err) => {
   console.error('\nDatabase reset failed:', err.message);

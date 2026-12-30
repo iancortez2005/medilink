@@ -1,0 +1,14 @@
+<%# The boxes for one kind of record. Needs: fields, form, errors. Optional: prefix (keeps ids unique on the visit page), dateLimit %>
+<%
+  const box = (f) => ({
+    name: f.name, id: `${locals.prefix || ''}${f.name}`, label: f.label + (f.optional ? ' (optional)' : ''), value: form[f.name], errors,
+    type: f.type, max: f.max, lines: f.lines, hint: f.hint, optional: f.optional,
+    attrs: `${f.placeholder ? `placeholder="${f.placeholder}"` : ''} ${f.type === 'datetime-local' ? `max="${dateLimit}"` : ''}`,
+  });
+  const row = fields.filter((f) => f.group);
+%>
+<% fields.forEach((f) => { %>
+  <% if (f === row[0]) { %>
+    <div class="field-row"><% row.forEach((g) => { %><div><%- include('input', box(g)) %></div><% }) %></div>
+  <% } else if (!f.group) { %><%- include('input', box(f)) %><% } %>
+<% }) %>

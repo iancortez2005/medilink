@@ -1,0 +1,15 @@
+<%# Who wrote an entry, whether it was voided, and its earlier versions. Needs: entry, author, date, describe (turns a saved version into text) %>
+<p class="byline"><%= author %>, <%= date.slice(0, 16) %></p>
+<% if (entry.is_voided) { %>
+  <p class="void-note"><strong>Voided by <%= entry.voided_by_name %>, <%= entry.voided_at.slice(0, 16) %>:</strong> <%= entry.void_reason %></p>
+<% } %>
+<% if (entry.versions.length) { %>
+  <details class="help versions">
+    <summary>Edited, see <%= entry.versions.length === 1 ? 'the earlier version' : `${entry.versions.length} earlier versions` %></summary>
+    <ul class="history">
+      <% entry.versions.forEach((v) => { %>
+        <li><span class="lines"><%= describe(v.snapshot) %></span> <time>until <%= v.changed_at.slice(0, 16) %></time></li>
+      <% }) %>
+    </ul>
+  </details>
+<% } %>
