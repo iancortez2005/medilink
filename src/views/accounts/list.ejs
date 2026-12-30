@@ -1,0 +1,36 @@
+<%- include('../partials/head', { title: 'Staff accounts' }) %>
+<% const filtered = filters.search || filters.role || filters.status; %>
+<body>
+  <%- include('../partials/topbar', { section: '/staff' }) %>
+  <main class="page page-wide">
+    <div class="page-head">
+      <div>
+        <h1>Staff <em>accounts</em></h1>
+        <p class="lede">Doctors and records staff at <%= area.hospitalName %>.</p>
+      </div>
+      <a class="button button-inline" href="/staff/new">Add a staff member</a>
+    </div>
+
+    <form method="get" action="/staff" class="filters" role="search">
+      <input class="field" type="search" name="search" value="<%= filters.search %>" maxlength="100" placeholder="Search by name or email" aria-label="Search by name or email">
+      <select class="field" name="role" aria-label="Role">
+        <option value="">All roles</option>
+        <option value="doctor" <%= filters.role === 'doctor' ? 'selected' : '' %>>Doctor / HCP</option>
+        <option value="records_staff" <%= filters.role === 'records_staff' ? 'selected' : '' %>>Records Staff</option>
+      </select>
+      <select class="field" name="status" aria-label="Status">
+        <option value="">Any status</option>
+        <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Enabled</option>
+        <option value="disabled" <%= filters.status === 'disabled' ? 'selected' : '' %>>Disabled</option>
+      </select>
+      <button class="button button-inline button-quiet" type="submit">Search</button>
+      <% if (filtered) { %><a href="/staff">Clear</a><% } %>
+    </form>
+
+    <% if (people.length) { %>
+      <%- include('../partials/people-table', { people, base: '/staff', showRole: true }) %>
+    <% } else { %>
+      <p class="card empty"><%= filtered ? 'No accounts match your search.' : 'No staff accounts yet. Add the first doctor or records staff member.' %></p>
+    <% } %>
+  </main>
+<%- include('../partials/foot') %>

@@ -1,0 +1,19 @@
+<%
+  const roleNames = { system_admin: 'System Admin', hospital_admin: 'Hospital Admin', doctor: 'Doctor / HCP', records_staff: 'Records Staff', patient: 'Patient' };
+  const links = { system_admin: [['/hospitals', 'Hospitals']], hospital_admin: [['/staff', 'Staff accounts']] }[account.role] || [];
+  const current = locals.section || '';
+%>
+<header class="topbar">
+  <%- include('brand') %>
+  <nav class="nav" aria-label="Main">
+    <% links.forEach(([href, label]) => { %><a href="<%= href %>" <%- current === href ? 'aria-current="page"' : '' %>><%= label %></a><% }) %>
+  </nav>
+  <div class="whoami">
+    <span><strong><%= account.name %></strong><%= roleNames[account.role] %><%= account.hospital_name ? ', ' + account.hospital_name : '' %></span>
+    <a href="/change-password">Password</a>
+    <form method="post" action="/logout">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="link-button">Sign out</button>
+    </form>
+  </div>
+</header>

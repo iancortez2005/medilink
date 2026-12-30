@@ -1,0 +1,18 @@
+<%# Disable asks for a second click because it signs people out. Enable is harmless, so it doesn't. %>
+<% if (active) { %>
+  <details class="help danger-zone">
+    <summary>Disable this <%= noun %></summary>
+    <p><%= effect %></p>
+    <form method="post" action="<%= action %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="active" value="0">
+      <button class="button button-inline button-danger" type="submit">Disable <%= noun %></button>
+    </form>
+  </details>
+<% } else { %>
+  <form method="post" action="<%= action %>" class="enable">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="active" value="1">
+    <button class="button button-inline" type="submit">Enable <%= noun %></button>
+  </form>
+<% } %>

@@ -1,0 +1,4 @@
+<% if (!person.is_active) { %><span class="pill pill-off">Disabled</span>
+<% } else if (person.is_locked) { %><span class="pill pill-warn">Locked for now</span>
+<% } else if (person.must_change_password) { %><span class="pill pill-wait">Temporary password</span>
+<% } else { %><span class="pill pill-on">Active</span><% } %>

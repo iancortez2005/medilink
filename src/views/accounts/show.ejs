@@ -1,0 +1,31 @@
+<%- include('../partials/head', { title: person.full_name }) %>
+<% const roleName = { hospital_admin: 'Hospital Admin', doctor: 'Doctor / HCP', records_staff: 'Records Staff' }[person.role]; %>
+<body>
+  <%- include('../partials/topbar', { section: area.base === '/staff' ? '/staff' : '/hospitals' }) %>
+  <main class="page">
+    <a class="back" href="<%= area.back %>"><%= area.backLabel %></a>
+    <h1><%= person.full_name %></h1>
+    <p class="lede"><%= roleName %> at <%= area.hospitalName %> <%- include('../partials/status', { person }) %></p>
+    <% if (notice) { %><p class="message message-info" role="status"><%= notice %></p><% } %>
+
+    <form method="post" action="<%= area.base %>/<%= person.id %>" class="card">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <%- include('../partials/input', { name: 'fullName', label: 'Full name', value: form.fullName, errors }) %>
+      <%- include('../partials/input', { name: 'email', label: 'Work email', value: form.email, errors, type: 'email' }) %>
+      <button class="button button-inline" type="submit" data-busy="Saving…">Save changes</button>
+    </form>
+
+    <details class="help">
+      <summary>Reset password</summary>
+      <p>You’ll get a new temporary password to pass on. The old one stops working right away, and a locked account is unlocked.</p>
+      <form method="post" action="<%= area.base %>/<%= person.id %>/reset-password">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="button button-inline" type="submit" data-busy="Resetting…">Reset password</button>
+      </form>
+    </details>
+
+    <%- include('../partials/toggle-active', {
+      action: `${area.base}/${person.id}/status`, active: person.is_active, noun: 'account',
+      effect: 'They’ll be signed out and can’t sign in until you enable the account again. Everything they recorded stays.' }) %>
+  </main>
+<%- include('../partials/foot') %>

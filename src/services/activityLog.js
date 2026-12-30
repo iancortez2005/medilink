@@ -16,4 +16,7 @@ async function logActivity(req, entry) {
   );
 }
 
-module.exports = { logActivity };
+// Describes the signed-in account in a log entry
+const actor = (a) => ({ actorType: a.type, actorId: a.id, actorRole: a.role, hospitalId: a.hospital_id });
+
+module.exports = { logActivity, actor };

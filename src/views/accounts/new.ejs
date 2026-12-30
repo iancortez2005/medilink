@@ -1,0 +1,33 @@
+<% const admin = area.roles.length === 1; const title = admin ? 'Add an administrator' : 'Add a staff member'; %>
+<%- include('../partials/head', { title }) %>
+<body>
+  <%- include('../partials/topbar', { section: admin ? '/hospitals' : '/staff' }) %>
+  <main class="page">
+    <a class="back" href="<%= area.back %>"><%= area.backLabel %></a>
+    <h1><%= title %></h1>
+    <p class="lede">This account will belong to <%= area.hospitalName %>.</p>
+
+    <form method="post" action="<%= area.base %>" class="card">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <%- include('../partials/input', { name: 'fullName', label: 'Full name', value: form.fullName, errors, attrs: 'autofocus' }) %>
+      <%- include('../partials/input', { name: 'email', label: 'Work email', value: form.email, errors, type: 'email', hint: 'They sign in with this email.' }) %>
+
+      <% if (!admin) { %>
+        <fieldset class="choices" <%- errors.role ? 'aria-describedby="role-note"' : '' %>>
+          <legend class="field-label">Role</legend>
+          <label class="choice">
+            <input type="radio" name="role" value="doctor" required <%= form.role === 'doctor' ? 'checked' : '' %>>
+            <span><strong>Doctor / HCP</strong>Doctors and nurses. Views patient records and writes diagnoses, treatments and prescriptions.</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="role" value="records_staff" required <%= form.role === 'records_staff' ? 'checked' : '' %>>
+            <span><strong>Records Staff</strong>Registers patients, records their consent and attaches documents.</span>
+          </label>
+          <% if (errors.role) { %><p class="hint hint-error" id="role-note"><%= errors.role %></p><% } %>
+          <p class="hint">The role can’t be changed later.</p>
+        </fieldset>
+      <% } %>
+      <button class="button button-inline" type="submit" data-busy="Creating…">Create account</button>
+    </form>
+  </main>
+<%- include('../partials/foot') %>

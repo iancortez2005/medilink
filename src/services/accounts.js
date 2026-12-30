@@ -1,4 +1,5 @@
 // Staff and patients live in different tables. This module hides that difference from the login code.
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
 
@@ -108,10 +109,18 @@ function passwordProblem(password) {
   return null;
 }
 
+const hashPassword = (password) => bcrypt.hash(password, BCRYPT_COST);
+
+// Kept in the session and compared on every request. It changes with the password, so changing or
+// resetting a password signs out every other browser that was still using the old one.
+function passwordStamp(account) {
+  return crypto.createHash('sha256').update(account.password_hash).digest('hex');
+}
+
 async function setPassword({ type, id }, password) {
   const { table, key } = TABLES[type];
-  const hash = await bcrypt.hash(password, BCRYPT_COST);
+  const hash = await hashPassword(password);
   await pool.execute(`UPDATE ${table} SET password_hash = ?, must_change_password = FALSE WHERE ${key} = ?`, [hash, id]);
 }
 
-module.exports = { authenticate, verifyCurrent, findById, passwordProblem, setPassword };
+module.exports = { authenticate, verifyCurrent, findById, passwordProblem, setPassword, hashPassword, passwordStamp };
