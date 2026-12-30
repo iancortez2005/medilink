@@ -53,7 +53,7 @@ async function createDatabase() {
 
   // The app connects with its own account that has only the rights it needs (least privilege).
   // There are no hard deletes in MediLink, so DELETE is granted only on the sessions table,
-  // and activity_logs gets SELECT + INSERT only, which makes the log append-only at the database level.
+  // and the activity log and saved record versions get SELECT + INSERT only, so the database keeps them append-only.
   const [tables] = await root.query('SHOW TABLES');
   const tableNames = tables.map((row) => Object.values(row)[0]);
   for (const host of ['localhost', '127.0.0.1']) {
@@ -62,7 +62,7 @@ async function createDatabase() {
     await root.query(`REVOKE ALL PRIVILEGES, GRANT OPTION FROM ?@?`, [appUser, host]);
     for (const table of tableNames) {
       let rights = 'SELECT, INSERT, UPDATE';
-      if (table === 'activity_logs') rights = 'SELECT, INSERT';
+      if (['activity_logs', 'record_revisions'].includes(table)) rights = 'SELECT, INSERT';
       if (table === 'sessions') rights = 'SELECT, INSERT, UPDATE, DELETE';
       await root.query(`GRANT ${rights} ON \`${db}\`.\`${table}\` TO ?@?`, [appUser, host]);
     }
