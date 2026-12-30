@@ -36,6 +36,8 @@ CREATE TABLE users (
   updated_at            DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_users_hospital   FOREIGN KEY (hospital_id) REFERENCES hospitals(id),
   CONSTRAINT fk_users_created_by FOREIGN KEY (created_by)  REFERENCES users(id),
+  -- Lets encounters check that the doctor belongs to the hospital that owns the visit
+  CONSTRAINT uq_users_id_hospital UNIQUE (id, hospital_id),
   -- Only the System Admin may exist without a hospital
   CONSTRAINT chk_users_hospital CHECK (role = 'system_admin' OR hospital_id IS NOT NULL),
   -- Every doctor has a Medical ID, and nobody else does
@@ -108,9 +110,16 @@ CREATE TABLE consents (
   revoked_at       DATETIME     NULL,
   revoked_by_type  ENUM('patient','user') NULL,
   revoked_by_id    INT UNSIGNED NULL,
+  -- 1 while active, NULL once revoked. NULLs don't clash in a unique key, so a patient can have
+  -- many old permissions for a hospital but only one active one.
+  active_flag      TINYINT GENERATED ALWAYS AS (IF(revoked_at IS NULL, 1, NULL)) STORED,
   CONSTRAINT fk_consents_patient  FOREIGN KEY (patient_id)  REFERENCES patients(id),
   CONSTRAINT fk_consents_hospital FOREIGN KEY (hospital_id) REFERENCES hospitals(id),
   CONSTRAINT fk_consents_user     FOREIGN KEY (granted_by)  REFERENCES users(id),
+  -- Only a hospital where the patient is registered can hold their permission
+  CONSTRAINT fk_consents_registration FOREIGN KEY (patient_id, hospital_id)
+    REFERENCES patient_hospitals(patient_id, hospital_id),
+  CONSTRAINT uq_consents_active UNIQUE (patient_id, hospital_id, active_flag),
   INDEX idx_consents_active (patient_id, hospital_id, revoked_at)
 ) ENGINE=InnoDB;
 
@@ -138,6 +147,14 @@ CREATE TABLE encounters (
   CONSTRAINT fk_enc_hospital FOREIGN KEY (hospital_id) REFERENCES hospitals(id),
   CONSTRAINT fk_enc_doctor   FOREIGN KEY (doctor_id)   REFERENCES users(id),
   CONSTRAINT fk_enc_voided   FOREIGN KEY (voided_by)   REFERENCES users(id),
+  -- The patient must be registered at the owning hospital, and the doctor must work there
+  CONSTRAINT fk_enc_registration FOREIGN KEY (patient_id, hospital_id)
+    REFERENCES patient_hospitals(patient_id, hospital_id),
+  CONSTRAINT fk_enc_doctor_hospital FOREIGN KEY (doctor_id, hospital_id)
+    REFERENCES users(id, hospital_id),
+  -- A voided entry always says why, who and when (same rule on every record table below)
+  CONSTRAINT chk_enc_void CHECK (NOT is_voided OR
+    (void_reason IS NOT NULL AND voided_by IS NOT NULL AND voided_at IS NOT NULL)),
   INDEX idx_enc_patient_date (patient_id, visit_date)
 ) ENGINE=InnoDB;
 
@@ -155,7 +172,9 @@ CREATE TABLE diagnoses (
   updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_dx_encounter FOREIGN KEY (encounter_id) REFERENCES encounters(id),
   CONSTRAINT fk_dx_created   FOREIGN KEY (created_by)   REFERENCES users(id),
-  CONSTRAINT fk_dx_voided    FOREIGN KEY (voided_by)    REFERENCES users(id)
+  CONSTRAINT fk_dx_voided    FOREIGN KEY (voided_by)    REFERENCES users(id),
+  CONSTRAINT chk_dx_void CHECK (NOT is_voided OR
+    (void_reason IS NOT NULL AND voided_by IS NOT NULL AND voided_at IS NOT NULL))
 ) ENGINE=InnoDB;
 
 CREATE TABLE prescriptions (
@@ -175,7 +194,9 @@ CREATE TABLE prescriptions (
   updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_rx_encounter FOREIGN KEY (encounter_id) REFERENCES encounters(id),
   CONSTRAINT fk_rx_created   FOREIGN KEY (created_by)   REFERENCES users(id),
-  CONSTRAINT fk_rx_voided    FOREIGN KEY (voided_by)    REFERENCES users(id)
+  CONSTRAINT fk_rx_voided    FOREIGN KEY (voided_by)    REFERENCES users(id),
+  CONSTRAINT chk_rx_void CHECK (NOT is_voided OR
+    (void_reason IS NOT NULL AND voided_by IS NOT NULL AND voided_at IS NOT NULL))
 ) ENGINE=InnoDB;
 
 CREATE TABLE treatments (
@@ -191,7 +212,9 @@ CREATE TABLE treatments (
   updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_tx_encounter FOREIGN KEY (encounter_id) REFERENCES encounters(id),
   CONSTRAINT fk_tx_created   FOREIGN KEY (created_by)   REFERENCES users(id),
-  CONSTRAINT fk_tx_voided    FOREIGN KEY (voided_by)    REFERENCES users(id)
+  CONSTRAINT fk_tx_voided    FOREIGN KEY (voided_by)    REFERENCES users(id),
+  CONSTRAINT chk_tx_void CHECK (NOT is_voided OR
+    (void_reason IS NOT NULL AND voided_by IS NOT NULL AND voided_at IS NOT NULL))
 ) ENGINE=InnoDB;
 
 -- Files live on disk outside the public web folder (storage/attachments); only metadata is stored here.
@@ -212,10 +235,13 @@ CREATE TABLE attachments (
   CONSTRAINT fk_att_encounter FOREIGN KEY (encounter_id) REFERENCES encounters(id),
   CONSTRAINT fk_att_uploader  FOREIGN KEY (uploaded_by)  REFERENCES users(id),
   CONSTRAINT fk_att_voided    FOREIGN KEY (voided_by)    REFERENCES users(id),
+  CONSTRAINT chk_att_void CHECK (NOT is_voided OR
+    (void_reason IS NOT NULL AND voided_by IS NOT NULL AND voided_at IS NOT NULL)),
   CONSTRAINT chk_att_size CHECK (size_bytes <= 5242880)   -- 5 MB limit
 ) ENGINE=InnoDB;
 
--- Snapshot of an entry taken just before it was edited or voided
+-- Snapshot of an entry taken just before it was edited or voided.
+-- Append-only, like activity_logs: the app's MySQL account can't change a saved version.
 CREATE TABLE record_revisions (
   id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   entity_type  ENUM('encounter','diagnosis','prescription','treatment','attachment') NOT NULL,

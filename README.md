@@ -69,10 +69,10 @@ npm run db:reset
 Type `RESET` when asked. The script:
 
 1. Deletes and recreates the `medilink` database from `database/schema.sql`.
-2. Creates the app's MySQL account (`medilink_app`) with only the rights it needs. For example, it can't edit or delete activity logs.
+2. Creates the app's MySQL account (`medilink_app`) with only the rights it needs. For example, it can't edit or delete activity logs or saved record versions.
 3. Loads the demo data from `database/seed-data.js` and prints every demo login.
 
-Run it again any time you want a clean copy of the demo data, and **after pulling an update that changes `database/schema.sql`** (step 4 did). It erases anything you added yourself.
+Run it again any time you want a clean copy of the demo data, and **after pulling an update that changes `database/schema.sql`** (the database safety rules after step 4 did). It erases anything you added yourself.
 
 ### 5. Start the website
 
