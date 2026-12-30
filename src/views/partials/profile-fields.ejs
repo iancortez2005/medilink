@@ -1,0 +1,24 @@
+<%# The patient's details, shared by the register and edit forms. Needs: form, errors %>
+<div class="field-row">
+  <div><%- include('input', { name: 'firstName', label: 'First name', value: form.firstName, errors, max: 80 }) %></div>
+  <div><%- include('input', { name: 'middleName', label: 'Middle name (optional)', value: form.middleName, errors, max: 80, optional: true }) %></div>
+  <div><%- include('input', { name: 'lastName', label: 'Last name', value: form.lastName, errors, max: 80 }) %></div>
+</div>
+<div class="field-row">
+  <div><%- include('input', { name: 'birthdate', label: 'Date of birth', value: form.birthdate, errors, type: 'date', attrs: 'min="1900-01-01"' }) %></div>
+  <div>
+    <label class="field-label" for="sex">Sex</label>
+    <select class="field" id="sex" name="sex" required <%- errors.sex ? 'aria-invalid="true" aria-describedby="sex-note"' : '' %>>
+      <option value="">Choose</option>
+      <option value="female" <%= form.sex === 'female' ? 'selected' : '' %>>Female</option>
+      <option value="male" <%= form.sex === 'male' ? 'selected' : '' %>>Male</option>
+    </select>
+    <% if (errors.sex) { %><p class="hint hint-error" id="sex-note"><%= errors.sex %></p><% } %>
+  </div>
+</div>
+<div class="field-row">
+  <div><%- include('input', { name: 'contactNumber', label: 'Contact number (optional)', value: form.contactNumber, errors, type: 'tel', max: 20, optional: true }) %></div>
+  <div><%- include('input', { name: 'email', label: 'Email (optional)', value: form.email, errors, type: 'email', optional: true }) %></div>
+</div>
+<%- include('input', { name: 'address', label: 'Address (optional)', value: form.address, errors, max: 255, optional: true }) %>
+<%- include('input', { name: 'philhealth', label: 'PhilHealth number (optional)', value: form.philhealth, errors, max: 20, optional: true, attrs: 'inputmode="numeric"', hint: '12 digits. Stored encrypted.' }) %>

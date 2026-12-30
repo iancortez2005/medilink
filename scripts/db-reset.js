@@ -94,9 +94,9 @@ async function seedData() {
         : u.role === 'hospital_admin' ? userIds.sysadmin
         : userIds[`${u.hospital.toLowerCase()}_admin`];
       const [res] = await conn.execute(
-        `INSERT INTO users (hospital_id, role, full_name, email, password_hash, must_change_password, created_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [u.hospital ? hospitalIds[u.hospital] : null, u.role, u.full_name, u.email, u.temp ? tempHash : demoHash, !!u.temp, creator]
+        `INSERT INTO users (hospital_id, role, full_name, email, medical_id, password_hash, must_change_password, created_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [u.hospital ? hospitalIds[u.hospital] : null, u.role, u.full_name, u.email, u.medical_id || null, u.temp ? tempHash : demoHash, !!u.temp, creator]
       );
       userIds[u.key] = res.insertId;
       userHospital[u.key] = u.hospital ? hospitalIds[u.hospital] : null;

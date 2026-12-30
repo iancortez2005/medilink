@@ -44,7 +44,19 @@ const log = (req, action, userId, details = {}) =>
     details: { target_hospital_id: req.scope.hospitalId, ...details },
   });
 
-const duplicateEmail = (err) => err.code === 'ER_DUP_ENTRY' && { email: 'This email already has a MediLink account.' };
+function duplicateErrors(err) {
+  if (err.code !== 'ER_DUP_ENTRY') return null;
+  if (err.sqlMessage.includes('users.medical_id')) return { medicalId: 'Another doctor’s account already uses this Medical ID.' };
+  return { email: 'This email already has a MediLink account.' };
+}
+
+// Only doctors have a Medical ID (their PRC license number). Anything sent for another role is dropped.
+// Zeros at the start are filled in, so "98214" and "0098214" can't become two different doctors.
+function medicalIdFor(role, value) {
+  if (role !== 'doctor') return null;
+  const digits = clean(value).replace(/[\s-]/g, '');
+  return digits && digits.padStart(7, '0');
+}
 
 router.get('/', async (req, res) => {
   if (req.scope.back !== req.scope.base) return res.redirect(req.scope.back); // admins are listed on the hospital's page
@@ -65,6 +77,7 @@ router.post('/', async (req, res) => {
     email: clean(req.body.email).toLowerCase(),
     role: scope.roles.length === 1 ? scope.roles[0] : req.body.role,
   };
+  form.medicalId = medicalIdFor(form.role, req.body.medicalId);
   let errors = personErrors(form);
   // Also stops a forged form from creating a more powerful role than this admin is allowed to give
   if (!scope.roles.includes(form.role)) errors.role = 'Choose what this person does.';
@@ -75,14 +88,14 @@ router.post('/', async (req, res) => {
   try {
     created = await users.create({ ...form, hospitalId: scope.hospitalId, createdBy: req.account.id });
   } catch (err) {
-    errors = duplicateEmail(err);
+    errors = duplicateErrors(err);
     if (!errors) throw err;
     return retry();
   }
   await log(req, 'user_create', created.id, { role: form.role });
   // Shown directly in this response instead of after a redirect, so the password is never stored anywhere
   res.render('accounts/password', {
-    heading: 'Account created', person: form.fullName, email: form.email, tempPassword: created.tempPassword,
+    heading: 'Account created', person: form.fullName, loginId: form.email, tempPassword: created.tempPassword,
     next: scope.back, nextLabel: `Back to ${scope.backLabel}`,
   });
 });
@@ -91,7 +104,7 @@ function showPerson(req, res, { form, errors = {}, status = 200 } = {}) {
   const { person, scope } = req;
   res.status(status).render('accounts/show', {
     area: scope, person, errors,
-    form: form || { fullName: person.full_name, email: person.email },
+    form: form || { fullName: person.full_name, email: person.email, medicalId: person.medical_id },
     notice: NOTICES[req.query.notice] || null,
   });
 }
@@ -100,16 +113,20 @@ router.get('/:userId', (req, res) => showPerson(req, res));
 
 router.post('/:userId', async (req, res) => {
   const { person, scope } = req;
-  const form = { fullName: clean(req.body.fullName), email: clean(req.body.email).toLowerCase() };
-  const errors = personErrors(form);
+  const form = {
+    fullName: clean(req.body.fullName),
+    email: clean(req.body.email).toLowerCase(),
+    medicalId: medicalIdFor(person.role, req.body.medicalId),
+  };
+  const errors = personErrors({ ...form, role: person.role });
   if (Object.keys(errors).length) return showPerson(req, res, { form, errors, status: 400 });
 
-  const before = { fullName: person.full_name, email: person.email };
-  if (form.fullName !== before.fullName || form.email !== before.email) {
+  const before = { fullName: person.full_name, email: person.email, medicalId: person.medical_id };
+  if (Object.keys(form).some((key) => form[key] !== before[key])) {
     try {
       await users.update(scope, person.id, form);
     } catch (err) {
-      const duplicate = duplicateEmail(err);
+      const duplicate = duplicateErrors(err);
       if (!duplicate) throw err;
       return showPerson(req, res, { form, errors: duplicate, status: 400 });
     }
@@ -123,7 +140,7 @@ router.post('/:userId/reset-password', async (req, res) => {
   const tempPassword = await users.resetPassword(scope, person.id);
   await log(req, 'password_reset', person.id);
   res.render('accounts/password', {
-    heading: 'Password reset', person: person.full_name, email: person.email, tempPassword,
+    heading: 'Password reset', person: person.full_name, loginId: person.email, tempPassword,
     next: `${scope.base}/${person.id}`, nextLabel: 'Back to the account',
   });
 });

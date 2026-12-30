@@ -18,14 +18,14 @@ function generateTempPassword() {
 const IN_SCOPE = 'hospital_id = ? AND role IN (?)';
 
 async function list({ hospitalId, roles }, { search = '', role = '', status = '' } = {}) {
-  let sql = `SELECT id, full_name, email, role, is_active, must_change_password, last_login_at,
+  let sql = `SELECT id, full_name, email, medical_id, role, is_active, must_change_password, last_login_at,
                     COALESCE(locked_until > NOW(), FALSE) AS is_locked
                FROM users WHERE ${IN_SCOPE}`;
   const params = [hospitalId, roles];
   if (search) {
     const like = `%${search.replace(/[\\%_]/g, '\\$&')}%`;
-    sql += ' AND (full_name LIKE ? OR email LIKE ?)';
-    params.push(like, like);
+    sql += ' AND (full_name LIKE ? OR email LIKE ? OR medical_id LIKE ?)';
+    params.push(like, like, like);
   }
   if (roles.includes(role)) { sql += ' AND role = ?'; params.push(role); }
   if (status) { sql += ' AND is_active = ?'; params.push(status === 'active'); }
@@ -35,7 +35,7 @@ async function list({ hospitalId, roles }, { search = '', role = '', status = ''
 
 async function find({ hospitalId, roles }, id) {
   const [rows] = await pool.query(
-    `SELECT id, full_name, email, role, is_active, must_change_password, last_login_at, created_at,
+    `SELECT id, full_name, email, medical_id, role, is_active, must_change_password, last_login_at, created_at,
             COALESCE(locked_until > NOW(), FALSE) AS is_locked
        FROM users WHERE id = ? AND ${IN_SCOPE}`,
     [id, hospitalId, roles]
@@ -44,19 +44,19 @@ async function find({ hospitalId, roles }, id) {
 }
 
 // The temporary password is returned once so it can be shown to the admin. Only its hash is stored.
-async function create({ hospitalId, role, fullName, email, createdBy }, conn = pool) {
+async function create({ hospitalId, role, fullName, email, medicalId = null, createdBy }, conn = pool) {
   const tempPassword = generateTempPassword();
   const [res] = await conn.execute(
-    `INSERT INTO users (hospital_id, role, full_name, email, password_hash, must_change_password, created_by)
-     VALUES (?, ?, ?, ?, ?, TRUE, ?)`,
-    [hospitalId, role, fullName, email, await hashPassword(tempPassword), createdBy]
+    `INSERT INTO users (hospital_id, role, full_name, email, medical_id, password_hash, must_change_password, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, TRUE, ?)`,
+    [hospitalId, role, fullName, email, medicalId, await hashPassword(tempPassword), createdBy]
   );
   return { id: res.insertId, tempPassword };
 }
 
-async function update({ hospitalId, roles }, id, { fullName, email }) {
-  await pool.query(`UPDATE users SET full_name = ?, email = ? WHERE id = ? AND ${IN_SCOPE}`,
-    [fullName, email, id, hospitalId, roles]);
+async function update({ hospitalId, roles }, id, { fullName, email, medicalId = null }) {
+  await pool.query(`UPDATE users SET full_name = ?, email = ?, medical_id = ? WHERE id = ? AND ${IN_SCOPE}`,
+    [fullName, email, medicalId, id, hospitalId, roles]);
 }
 
 // Also clears a lockout, since a locked-out person is usually the one asking for a new password
@@ -76,4 +76,4 @@ async function setActive({ hospitalId, roles }, id, active) {
   return res.affectedRows === 1;
 }
 
-module.exports = { list, find, create, update, resetPassword, setActive };
+module.exports = { generateTempPassword, list, find, create, update, resetPassword, setActive };

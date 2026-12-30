@@ -24,6 +24,7 @@ CREATE TABLE users (
   role                  ENUM('system_admin','hospital_admin','doctor','records_staff') NOT NULL,
   full_name             VARCHAR(150) NOT NULL,
   email                 VARCHAR(150) NOT NULL UNIQUE,
+  medical_id            CHAR(7)      NULL UNIQUE,   -- PRC license number, doctors only
   password_hash         VARCHAR(100) NOT NULL,
   must_change_password  BOOLEAN      NOT NULL DEFAULT TRUE,
   is_active             BOOLEAN      NOT NULL DEFAULT TRUE,
@@ -36,7 +37,9 @@ CREATE TABLE users (
   CONSTRAINT fk_users_hospital   FOREIGN KEY (hospital_id) REFERENCES hospitals(id),
   CONSTRAINT fk_users_created_by FOREIGN KEY (created_by)  REFERENCES users(id),
   -- Only the System Admin may exist without a hospital
-  CONSTRAINT chk_users_hospital CHECK (role = 'system_admin' OR hospital_id IS NOT NULL)
+  CONSTRAINT chk_users_hospital CHECK (role = 'system_admin' OR hospital_id IS NOT NULL),
+  -- Every doctor has a Medical ID, and nobody else does
+  CONSTRAINT chk_users_medical_id CHECK ((role = 'doctor') = (medical_id IS NOT NULL))
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------

@@ -1,0 +1,14 @@
+<%# The sharing question asked at registration. Needs: consent, error. Neither answer is chosen in advance. %>
+<fieldset class="choices">
+  <legend class="field-label">May <%= account.hospital_name %> see this patient’s records from other hospitals?</legend>
+  <p class="hint">Ask the patient, or the parent or guardian of a child.</p>
+  <label class="choice">
+    <input type="radio" name="consent" value="yes" required <%= consent === 'yes' ? 'checked' : '' %>>
+    <span><strong>Yes, they agreed</strong>Doctors here can see visits recorded at other hospitals.</span>
+  </label>
+  <label class="choice">
+    <input type="radio" name="consent" value="no" required <%= consent === 'no' ? 'checked' : '' %>>
+    <span><strong>No, or not yet</strong>Doctors here see only the visits recorded at this hospital.</span>
+  </label>
+  <% if (error) { %><p class="hint hint-error"><%= error %></p><% } %>
+</fieldset>

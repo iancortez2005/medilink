@@ -54,7 +54,7 @@ router.post('/', async (req, res) => {
     details: { role: 'hospital_admin', target_hospital_id: created.hospitalId },
   });
   res.render('accounts/password', {
-    heading: 'Hospital registered', person: form.fullName, email: form.email, tempPassword: created.tempPassword,
+    heading: 'Hospital registered', person: form.fullName, loginId: form.email, tempPassword: created.tempPassword,
     next: `/hospitals/${created.hospitalId}`, nextLabel: `Go to ${form.name}`,
   });
 });

@@ -1,12 +1,12 @@
 <%# Needs: people, base. Optional: showRole %>
 <div class="card table-card">
   <table class="table">
-    <thead><tr><th>Name</th><% if (locals.showRole) { %><th>Role</th><% } %><th>Email</th><th>Status</th><th>Last sign-in</th></tr></thead>
+    <thead><tr><th>Name</th><% if (locals.showRole) { %><th>Role</th><th>Medical ID</th><% } %><th>Email</th><th>Status</th><th>Last sign-in</th></tr></thead>
     <tbody>
       <% people.forEach((person) => { %>
         <tr>
           <td><a class="row-link" href="<%= base %>/<%= person.id %>"><%= person.full_name %></a></td>
-          <% if (locals.showRole) { %><td><%= person.role === 'doctor' ? 'Doctor / HCP' : 'Records Staff' %></td><% } %>
+          <% if (locals.showRole) { %><td><%= person.role === 'doctor' ? 'Doctor / HCP' : 'Records Staff' %></td><td><%= person.medical_id || '–' %></td><% } %>
           <td><%= person.email %></td>
           <td><%- include('status', { person }) %></td>
           <td><%= person.last_login_at ? person.last_login_at.slice(0, 16) : 'Never' %></td>

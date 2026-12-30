@@ -1,0 +1,47 @@
+<%- include('../partials/head', { title: 'Patients' }) %>
+<% const filtered = filters.search || filters.consent; %>
+<body>
+  <%- include('../partials/topbar', { section: '/patients' }) %>
+  <main class="page page-wide">
+    <div class="page-head">
+      <div>
+        <h1>Registered <em>patients</em></h1>
+        <p class="lede">Patients of <%= account.hospital_name %>.</p>
+      </div>
+      <a class="button button-inline" href="/patients/new">Register a patient</a>
+    </div>
+
+    <form method="get" action="/patients" class="filters" role="search">
+      <input class="field" type="search" name="search" value="<%= filters.search %>" maxlength="100" placeholder="Name or MediLink ID" aria-label="Search by name or MediLink ID">
+      <select class="field" name="consent" aria-label="Sharing permission">
+        <option value="">Any permission</option>
+        <option value="active" <%= filters.consent === 'active' ? 'selected' : '' %>>Permission given</option>
+        <option value="inactive" <%= filters.consent === 'inactive' ? 'selected' : '' %>>No permission</option>
+      </select>
+      <button class="button button-inline button-quiet" type="submit">Search</button>
+      <% if (filtered) { %><a href="/patients">Clear</a><% } %>
+    </form>
+
+    <% if (patients.length) { %>
+      <div class="card table-card">
+        <table class="table">
+          <thead><tr><th>Name</th><th>MediLink ID</th><th>Date of birth</th><th>Sex</th><th>Sharing permission</th></tr></thead>
+          <tbody>
+            <% patients.forEach((p) => { %>
+              <tr>
+                <td><a class="row-link" href="/patients/<%= p.id %>"><%= p.last_name %>, <%= p.first_name %> <%= p.middle_name || '' %></a></td>
+                <td><%= p.medilink_id %></td>
+                <td><%= p.birthdate %></td>
+                <td><%= p.sex === 'female' ? 'Female' : 'Male' %></td>
+                <td><%- include('../partials/consent-pill', { consent: p.consent }) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% if (more) { %><p class="hint">Showing the first <%= limit %> patients. Search by name or MediLink ID to find others.</p><% } %>
+    <% } else { %>
+      <p class="card empty"><%= filtered ? 'No patients at your hospital match your search.' : 'No patients yet. Register the first one to get started.' %></p>
+    <% } %>
+  </main>
+<%- include('../partials/foot') %>
