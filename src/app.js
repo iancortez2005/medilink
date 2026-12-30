@@ -15,6 +15,7 @@ const { loadAccount, requireLogin, requireType, requireRole, homeFor } = require
 const authRoutes = require('./routes/auth');
 const hospitalRoutes = require('./routes/hospitals');
 const accountRoutes = require('./routes/accounts');
+const patientRoutes = require('./routes/patients');
 
 const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 const root = path.join(__dirname, '..');
@@ -66,6 +67,7 @@ const systemAdmin = [requireLogin, requireRole('system_admin')];
 app.use('/hospitals/:hospitalId/admins', systemAdmin, accountRoutes.hospitalAdminScope, accountRoutes.router);
 app.use('/hospitals', systemAdmin, hospitalRoutes);
 app.use('/staff', requireLogin, requireRole('hospital_admin'), accountRoutes.staffScope, accountRoutes.router);
+app.use('/patients', requireLogin, requireRole('records_staff', 'hospital_admin'), patientRoutes);
 
 // Placeholders until the dashboard and patient portal are built in later steps
 app.get('/home', requireLogin, requireType('user'), (req, res) => res.render('home', { title: 'Dashboard' }));

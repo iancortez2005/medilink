@@ -11,22 +11,23 @@ const hospitals = [
 ];
 
 // hospital: hospital code, or null for the System Admin
+// medical_id: PRC license number (made up here), required for doctors
 const users = [
   { key: 'sysadmin', role: 'system_admin', hospital: null, full_name: 'System Administrator', email: 'sysadmin@medilink.test' },
 
   { key: 'samc_admin', role: 'hospital_admin', hospital: 'SAMC', full_name: 'Carmela Villanueva', email: 'admin.samc@medilink.test' },
-  { key: 'dr_santos', role: 'doctor', hospital: 'SAMC', full_name: 'Dr. Roberto Santos', email: 'dr.santos@medilink.test' },
-  { key: 'dr_lim', role: 'doctor', hospital: 'SAMC', full_name: 'Dr. Angela Lim', email: 'dr.lim@medilink.test' },
+  { key: 'dr_santos', role: 'doctor', hospital: 'SAMC', full_name: 'Dr. Roberto Santos', email: 'dr.santos@medilink.test', medical_id: '0098214' },
+  { key: 'dr_lim', role: 'doctor', hospital: 'SAMC', full_name: 'Dr. Angela Lim', email: 'dr.lim@medilink.test', medical_id: '0112467' },
   { key: 'samc_staff', role: 'records_staff', hospital: 'SAMC', full_name: 'Jerome Castillo', email: 'staff.samc@medilink.test' },
 
   { key: 'bgh_admin', role: 'hospital_admin', hospital: 'BGH', full_name: 'Ramon Aquino', email: 'admin.bgh@medilink.test' },
-  { key: 'dr_garcia', role: 'doctor', hospital: 'BGH', full_name: 'Dr. Patricia Garcia', email: 'dr.garcia@medilink.test' },
-  { key: 'dr_mendoza', role: 'doctor', hospital: 'BGH', full_name: 'Dr. Luis Mendoza', email: 'dr.mendoza@medilink.test' },
+  { key: 'dr_garcia', role: 'doctor', hospital: 'BGH', full_name: 'Dr. Patricia Garcia', email: 'dr.garcia@medilink.test', medical_id: '0087630' },
+  { key: 'dr_mendoza', role: 'doctor', hospital: 'BGH', full_name: 'Dr. Luis Mendoza', email: 'dr.mendoza@medilink.test', medical_id: '0125093' },
   { key: 'bgh_staff', role: 'records_staff', hospital: 'BGH', full_name: 'Kristine Bautista', email: 'staff.bgh@medilink.test' },
 
   { key: 'nch_admin', role: 'hospital_admin', hospital: 'NCH', full_name: 'Teresa Navarro', email: 'admin.nch@medilink.test' },
-  { key: 'dr_ramos', role: 'doctor', hospital: 'NCH', full_name: 'Dr. Eduardo Ramos', email: 'dr.ramos@medilink.test' },
-  { key: 'dr_tan', role: 'doctor', hospital: 'NCH', full_name: 'Dr. Michelle Tan', email: 'dr.tan@medilink.test' },
+  { key: 'dr_ramos', role: 'doctor', hospital: 'NCH', full_name: 'Dr. Eduardo Ramos', email: 'dr.ramos@medilink.test', medical_id: '0104358' },
+  { key: 'dr_tan', role: 'doctor', hospital: 'NCH', full_name: 'Dr. Michelle Tan', email: 'dr.tan@medilink.test', medical_id: '0131746' },
   // This account still has its temporary password, to demo the forced password change
   { key: 'nch_staff', role: 'records_staff', hospital: 'NCH', full_name: 'Paolo Fernandez', email: 'staff.nch@medilink.test', temp: true },
 ];

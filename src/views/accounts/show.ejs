@@ -12,6 +12,9 @@
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <%- include('../partials/input', { name: 'fullName', label: 'Full name', value: form.fullName, errors }) %>
       <%- include('../partials/input', { name: 'email', label: 'Work email', value: form.email, errors, type: 'email' }) %>
+      <% if (person.role === 'doctor') { %>
+        <%- include('../partials/input', { name: 'medicalId', label: 'Medical ID', value: form.medicalId, errors, max: 9, attrs: 'inputmode="numeric"', hint: 'The doctor’s 7-digit PRC license number.' }) %>
+      <% } %>
       <button class="button button-inline" type="submit" data-busy="Saving…">Save changes</button>
     </form>
 

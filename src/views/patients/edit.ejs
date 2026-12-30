@@ -1,0 +1,15 @@
+<%- include('../partials/head', { title: 'Edit patient details' }) %>
+<body>
+  <%- include('../partials/topbar', { section: '/patients' }) %>
+  <main class="page">
+    <a class="back" href="/patients/<%= patient.id %>"><%= patient.first_name %> <%= patient.last_name %></a>
+    <h1>Edit <em>details</em></h1>
+    <p class="lede"><%= patient.medilink_id %>. Every hospital this patient is registered at will see the changes.</p>
+
+    <form method="post" action="/patients/<%= patient.id %>" class="card">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <%- include('../partials/profile-fields', { form, errors }) %>
+      <button class="button button-inline" type="submit" data-busy="Saving…">Save changes</button>
+    </form>
+  </main>
+<%- include('../partials/foot') %>

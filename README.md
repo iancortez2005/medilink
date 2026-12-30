@@ -5,7 +5,7 @@ Software Engineering 1 (CSS151P), Group 1, Section AM6
 
 MediLink lets participating hospitals securely store, manage and share patient medical records from one central system. Patients decide which hospitals may see their records, and every access is logged.
 
-> **Status:** Step 3 of 8. Sign-in, hospital registration and staff accounts work. The dashboard and patient records screens are placeholders for now.
+> **Status:** Step 4 of 8. Sign-in, hospitals, staff accounts, patient registration and sharing permission work. The dashboard and medical records screens are placeholders for now.
 
 ## Tech stack
 
@@ -72,7 +72,7 @@ Type `RESET` when asked. The script:
 2. Creates the app's MySQL account (`medilink_app`) with only the rights it needs. For example, it can't edit or delete activity logs.
 3. Loads the demo data from `database/seed-data.js` and prints every demo login.
 
-Run it again any time you want a clean copy of the demo data.
+Run it again any time you want a clean copy of the demo data, and **after pulling an update that changes `database/schema.sql`** (step 4 did). It erases anything you added yourself.
 
 ### 5. Start the website
 
@@ -118,6 +118,9 @@ Patients log in with their MediLink ID (`ML-2026-000001` to `ML-2026-000008`). A
 ## How access works (short version)
 
 - The **System Admin** registers hospitals and manages their administrators. A **Hospital Admin** manages only the doctors and records staff of their own hospital. Neither can open medical records.
+- Every doctor account has a **Medical ID** (PRC license number), and no two accounts can share one. Doctors still sign in with their work email.
+- **Records Staff** register patients, record their sharing permission and give out patient sign-ins. **Hospital Admins** can also register patients and edit their details, but can't change the permission or patient sign-ins.
+- Registering a patient starts with a **search across all hospitals**. An existing profile is linked instead of copied, so one person keeps one MediLink ID. The search always needs the date of birth.
 - New accounts and password resets give a **temporary password**, shown once. The person must replace it when they first sign in.
 - Accounts and hospitals are **disabled, never deleted**. Disabling one, or changing a password, ends the affected sessions right away.
 - There is **one shared database**. Every visit belongs to the hospital that recorded it, and only that hospital can edit it.
@@ -139,7 +142,8 @@ src/
   routes/auth.js       Sign in, sign out, change password
   routes/hospitals.js  Register, edit and disable hospitals (System Admin)
   routes/accounts.js   Add, edit, reset and disable accounts (both kinds of admin)
-  services/         Database work: sign-in and lockout, hospitals, users, activity log
+  routes/patients.js   Register, link and edit patients, sharing permission, patient sign-ins
+  services/         Database work: sign-in and lockout, hospitals, users, patients, activity log
   middleware/       Login and role gates, form protection
   views/            Page templates (EJS)
   utils/validate.js Form checks
@@ -153,7 +157,7 @@ src/
 1. ✅ Database and demo data
 2. ✅ Login and authentication
 3. ✅ Hospitals and user accounts
-4. Patient registration and consent
+4. ✅ Patient registration and consent
 5. Medical records
 6. Record sharing and patient portal
 7. Activity logs and dashboard

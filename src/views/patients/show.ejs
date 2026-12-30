@@ -1,0 +1,89 @@
+<%- include('../partials/head', { title: `${patient.first_name} ${patient.last_name}` }) %>
+<% const first = patient.first_name; const active = patient.consent === 'active'; %>
+<body>
+  <%- include('../partials/topbar', { section: '/patients' }) %>
+  <main class="page">
+    <a class="back" href="/patients">Patients</a>
+    <h1><%= first %> <%= patient.middle_name || '' %> <%= patient.last_name %></h1>
+    <p class="lede"><%= patient.medilink_id %></p>
+    <% if (notice) { %><p class="message message-info" role="status"><%= notice %></p><% } %>
+
+    <section>
+      <div class="section-head">
+        <h2>Details</h2>
+        <a href="/patients/<%= patient.id %>/edit">Edit details</a>
+      </div>
+      <dl class="card facts">
+        <div><dt>Date of birth</dt><dd><%= patient.birthdate %></dd></div>
+        <div><dt>Sex</dt><dd><%= patient.sex === 'female' ? 'Female' : 'Male' %></dd></div>
+        <div><dt>Contact number</dt><dd><%= patient.contact_number || 'None' %></dd></div>
+        <div><dt>Email</dt><dd><%= patient.email || 'None' %></dd></div>
+        <div><dt>Address</dt><dd><%= patient.address || 'None' %></dd></div>
+        <div><dt>PhilHealth number</dt><dd><%= patient.philhealth ? `Ends in ${patient.philhealth.slice(-4)}` : 'None' %></dd></div>
+        <div><dt>Registered here</dt><dd><%= patient.registered_at.slice(0, 10) %></dd></div>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Sharing permission <%- include('../partials/consent-pill', { consent: patient.consent }) %></h2>
+      <div class="card">
+        <p><%= active
+          ? `Doctors at ${account.hospital_name} can see ${first}’s records from other hospitals.`
+          : `Doctors at ${account.hospital_name} can see only the visits recorded here.` %></p>
+
+        <% if (canManage) { %>
+          <details class="help <%= active ? 'danger-zone' : '' %>">
+            <summary><%= active ? 'Withdraw permission' : 'Record permission' %></summary>
+            <form method="post" action="/patients/<%= patient.id %>/consent">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="action" value="<%= active ? 'revoke' : 'grant' %>">
+              <label class="choice">
+                <input type="checkbox" name="confirmed" value="1" required>
+                <span><%= active
+                  ? `${first}, or their parent or guardian, asked to stop sharing records with this hospital.`
+                  : `I asked ${first}, or their parent or guardian, and they agreed to let this hospital see their records from other hospitals.` %></span>
+              </label>
+              <button class="button button-inline <%= active ? 'button-danger' : '' %>" type="submit" data-busy="Saving…"><%= active ? 'Withdraw permission' : 'Record permission' %></button>
+            </form>
+          </details>
+        <% } %>
+
+        <% if (history.length) { %>
+          <h3>History</h3>
+          <ul class="history">
+            <% history.forEach((c) => { %>
+              <% if (c.revoked_at) { %><li><time><%= c.revoked_at.slice(0, 16) %></time> Withdrawn <%= c.revoked_by_type === 'patient' ? 'by the patient' : `at the patient’s request, recorded by ${c.revoked_by}` %></li><% } %>
+              <li><time><%= c.granted_at.slice(0, 16) %></time> Given, recorded by <%= c.granted_by %></li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </div>
+    </section>
+
+    <section>
+      <h2>Patient sign-in <% if (patient.has_account) { %><%- include('../partials/status', { person: patient }) %><% } %></h2>
+      <div class="card">
+        <% if (patient.has_account) { %>
+          <p><%= first %> signs in with <%= patient.medilink_id %>. Last sign-in: <%= patient.last_login_at ? patient.last_login_at.slice(0, 16) : 'never' %>.</p>
+        <% } else { %>
+          <p><%= first %> can’t sign in yet.<%= canManage ? '' : ' Records Staff can create their sign-in.' %></p>
+        <% } %>
+        <% if (canManage && patient.has_account) { %>
+          <details class="help">
+            <summary>Reset password</summary>
+            <p>Check their valid ID first. You’ll get a new temporary password to pass on, and the old one stops working right away.</p>
+            <form method="post" action="/patients/<%= patient.id %>/password">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="button button-inline" type="submit" data-busy="Resetting…">Reset password</button>
+            </form>
+          </details>
+        <% } else if (canManage) { %>
+          <form method="post" action="/patients/<%= patient.id %>/password">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="button button-inline" type="submit" data-busy="Creating…">Create sign-in</button>
+          </form>
+        <% } %>
+      </div>
+    </section>
+  </main>
+<%- include('../partials/foot') %>

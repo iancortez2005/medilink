@@ -1,7 +1,7 @@
-<%# One labelled text box with its hint and error. Needs: name, label, value, errors. Optional: hint, type, max, attrs %>
+<%# One labelled text box with its hint and error. Needs: name, label, value, errors. Optional: hint, type, max, attrs, optional (may be left blank) %>
 <% const problem = errors[name]; const note = locals.hint; %>
 <label class="field-label" for="<%= name %>"><%= label %></label>
-<input class="field" type="<%= locals.type || 'text' %>" id="<%= name %>" name="<%= name %>" value="<%= value || '' %>" required
+<input class="field" type="<%= locals.type || 'text' %>" id="<%= name %>" name="<%= name %>" value="<%= value || '' %>" <%= locals.optional ? '' : 'required' %>
        maxlength="<%= locals.max || 150 %>" autocomplete="off" <%- problem ? 'aria-invalid="true"' : '' %>
        <%- problem || note ? `aria-describedby="${name}-note"` : '' %> <%- locals.attrs || '' %>>
 <% if (problem) { %><p class="hint hint-error" id="<%= name %>-note"><%= problem %></p>

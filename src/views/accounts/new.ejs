@@ -26,6 +26,9 @@
           <% if (errors.role) { %><p class="hint hint-error" id="role-note"><%= errors.role %></p><% } %>
           <p class="hint">The role can’t be changed later.</p>
         </fieldset>
+        <div class="doctor-only">
+          <%- include('../partials/input', { name: 'medicalId', label: 'Medical ID', value: form.medicalId, errors, max: 9, optional: true, attrs: 'inputmode="numeric"', hint: 'The doctor’s 7-digit PRC license number.' }) %>
+        </div>
       <% } %>
       <button class="button button-inline" type="submit" data-busy="Creating…">Create account</button>
     </form>

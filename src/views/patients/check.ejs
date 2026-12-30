@@ -1,0 +1,21 @@
+<%- include('../partials/head', { title: 'Register a patient' }) %>
+<body>
+  <%- include('../partials/topbar', { section: '/patients' }) %>
+  <main class="page">
+    <a class="back" href="/patients">Patients</a>
+    <h1>Register a <em>patient</em></h1>
+    <p class="lede">First, check if they already have a MediLink profile from any hospital. Each person should have only one.</p>
+
+    <form method="post" action="/patients/check" class="card">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <%- include('../partials/input', { name: 'birthdate', label: 'Date of birth', value: form.birthdate, errors, type: 'date', attrs: 'min="1900-01-01" autofocus' }) %>
+      <div class="field-row">
+        <div><%- include('../partials/input', { name: 'firstName', label: 'First name', value: form.firstName, errors, max: 80, optional: true }) %></div>
+        <div><%- include('../partials/input', { name: 'lastName', label: 'Last name', value: form.lastName, errors, max: 80, optional: true }) %></div>
+      </div>
+      <p class="or"><span>and / or</span></p>
+      <%- include('../partials/input', { name: 'idNumber', label: 'MediLink ID or PhilHealth number', value: form.idNumber, errors, max: 20, optional: true, hint: 'The surest way to find someone, if they have it with them.' }) %>
+      <button class="button button-inline" type="submit" data-busy="Checking…">Check</button>
+    </form>
+  </main>
+<%- include('../partials/foot') %>

@@ -12,7 +12,7 @@
     </div>
 
     <form method="get" action="/staff" class="filters" role="search">
-      <input class="field" type="search" name="search" value="<%= filters.search %>" maxlength="100" placeholder="Search by name or email" aria-label="Search by name or email">
+      <input class="field" type="search" name="search" value="<%= filters.search %>" maxlength="100" placeholder="Name, email or Medical ID" aria-label="Search by name, email or Medical ID">
       <select class="field" name="role" aria-label="Role">
         <option value="">All roles</option>
         <option value="doctor" <%= filters.role === 'doctor' ? 'selected' : '' %>>Doctor / HCP</option>

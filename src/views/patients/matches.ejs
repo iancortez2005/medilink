@@ -1,0 +1,48 @@
+<%- include('../partials/head', { title: 'Is this the patient?' }) %>
+<body>
+  <%- include('../partials/topbar', { section: '/patients' }) %>
+  <main class="page">
+    <a class="back" href="/patients/new">Search again</a>
+    <h1><%= matches.length === 1 ? 'Is this the patient?' : 'Is it one of these patients?' %></h1>
+    <p class="lede">Confirm with a valid ID before you continue.</p>
+
+    <% matches.forEach((m) => { %>
+      <div class="card match">
+        <h2><%= m.first_name %> <%= m.middle_name || '' %> <%= m.last_name %></h2>
+        <dl class="facts">
+          <div><dt>MediLink ID</dt><dd><%= m.medilink_id %></dd></div>
+          <div><dt>Date of birth</dt><dd><%= m.birthdate %></dd></div>
+          <div><dt>Sex</dt><dd><%= m.sex === 'female' ? 'Female' : 'Male' %></dd></div>
+          <div><dt>Contact number</dt><dd><%= m.contact_ending ? `Ends in ${m.contact_ending}` : 'None' %></dd></div>
+        </dl>
+        <% if (m.registered_here) { %>
+          <p class="hint">Already registered at your hospital.</p>
+          <a class="button button-inline" href="/patients/<%= m.id %>">Open profile</a>
+        <% } else { %>
+          <form method="post" action="/patients/link">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="medilinkId" value="<%= m.medilink_id %>">
+            <input type="hidden" name="birthdate" value="<%= m.birthdate %>">
+            <% if (account.role === 'records_staff') { %><%- include('../partials/consent-choice', { consent: '', error: consentError }) %><% } %>
+            <button class="button button-inline" type="submit" data-busy="Registering…">Yes, register them here</button>
+          </form>
+        <% } %>
+      </div>
+    <% }) %>
+
+    <% if (form.firstName && form.lastName) { %>
+      <details class="help">
+        <summary>No, this is a different person</summary>
+        <p>Only continue if you’re sure. Two profiles for one person would split their medical history.</p>
+        <form method="post" action="/patients/check">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="different" value="1">
+          <% ['firstName', 'middleName', 'lastName', 'sex', 'birthdate', 'contactNumber', 'email', 'address', 'philhealth'].forEach((key) => { %>
+            <input type="hidden" name="<%= key %>" value="<%= form[key] %>">
+          <% }) %>
+          <button class="button button-inline button-quiet" type="submit">Create a new profile</button>
+        </form>
+      </details>
+    <% } %>
+  </main>
+<%- include('../partials/foot') %>

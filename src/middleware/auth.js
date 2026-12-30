@@ -1,7 +1,7 @@
 const accounts = require('../services/accounts');
 
-// Admins land on the screens they manage until the dashboard is built
-const HOMES = { patient: '/records', system_admin: '/hospitals', hospital_admin: '/staff' };
+// Everyone lands on the screen they work in until the dashboard is built
+const HOMES = { patient: '/records', system_admin: '/hospitals', hospital_admin: '/staff', records_staff: '/patients' };
 const homeFor = (account) => HOMES[account.role] || '/home';
 
 // Loads the signed-in account on every request, so disabling an account takes effect immediately.

@@ -1,0 +1,28 @@
+<%- include('../partials/head', { title: 'Register a patient' }) %>
+<% const staff = account.role === 'records_staff'; %>
+<body>
+  <%- include('../partials/topbar', { section: '/patients' }) %>
+  <main class="page">
+    <a class="back" href="/patients/new">Search again</a>
+    <h1>Register a <em>new patient</em></h1>
+    <p class="lede"><%= different ? 'You confirmed this is a different person.' : 'No existing profile was found.' %> Fill in their details to create one.</p>
+
+    <form method="post" action="/patients" class="<%= staff ? 'linked-steps' : '' %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <% if (different) { %><input type="hidden" name="different" value="1"><% } %>
+      <fieldset class="card">
+        <legend class="<%= staff ? '' : 'visually-hidden' %>">Patient details</legend>
+        <%- include('../partials/profile-fields', { form, errors }) %>
+      </fieldset>
+      <% if (staff) { %>
+        <fieldset class="card">
+          <legend>Sharing permission</legend>
+          <%- include('../partials/consent-choice', { consent, error: errors.consent }) %>
+        </fieldset>
+      <% } else { %>
+        <p class="hint">Records Staff will ask for the patient’s sharing permission and create their sign-in.</p>
+      <% } %>
+      <button class="button button-inline" type="submit" data-busy="Registering…">Register patient</button>
+    </form>
+  </main>
+<%- include('../partials/foot') %>

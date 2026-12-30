@@ -2,6 +2,7 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
+const { normalizeMedilinkId } = require('../utils/patientIds');
 
 const BCRYPT_COST = 12;
 const MAX_ATTEMPTS = 5;
@@ -14,13 +15,6 @@ const TABLES = {
   user: { table: 'users', key: 'id' },
   patient: { table: 'patient_accounts', key: 'patient_id' },
 };
-
-// Accepts "ML-2026-000001", "ml2026000001" or "2026 000001" and returns the official format.
-function normalizeMedilinkId(value) {
-  const compact = String(value).toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const match = compact.match(/^(?:ML)?(\d{4})(\d{6})$/);
-  return match ? `ML-${match[1]}-${match[2]}` : null;
-}
 
 const STAFF_SELECT = `
   SELECT 'user' AS type, u.id, u.full_name AS name, u.role, u.hospital_id, h.name AS hospital_name,
